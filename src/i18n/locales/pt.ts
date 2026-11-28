@@ -72,6 +72,15 @@ export const pt: Messages = {
 	"op.err.sd": "Sem acesso ao cartão SD.",
 	"op.err.other": "Algo correu mal.",
 
+	// new folder
+	"folder.new": "Nova pasta",
+	"folder.namePlaceholder": "Nome da pasta",
+	"folder.create": "Criar",
+	"folder.err.empty": "Escreva um nome para a pasta.",
+	"folder.err.invalid": "Esse nome não é válido. Não pode conter «/».",
+	"folder.err.exists": "Já existe um ficheiro ou uma pasta com esse nome aqui.",
+	"folder.err.failed": "Não foi possível criar a pasta.",
+
 	// sd card
 	"sd.title": "Permitir o acesso ao cartão SD",
 	"sd.body":

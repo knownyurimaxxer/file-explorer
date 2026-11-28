@@ -1,5 +1,5 @@
 /**
- * Copy, move and delete. The only place where the app changes anything on the
+ * Copy, move, delete and create folder. The only place where the app changes anything on the
  * phone; everything else only reads.
  *
  * A destination is reached one of two ways: directly (internal storage, and
@@ -12,7 +12,8 @@
 import { Directory, File, FileMode } from "expo-file-system";
 import { Platform } from "react-native";
 import { mimeOf } from "../utils/fileTypes";
-import { uniqueName } from "../utils/names";
+import { checkFolderName, uniqueName } from "../utils/names";
+import type { FolderNameError } from "../utils/names";
 import { isInside, parentUri, sameUri } from "../utils/paths";
 import { needsSafFor, volumeOf } from "../utils/volumes";
 import { loadSdTrees, OpError, safDirectoryFor, safUriFor } from "./saf";
@@ -293,4 +294,26 @@ export async function runOperation(
 		report();
 	}
 	return { done, failures, stopped };
+}
+
+export type CreateFolderResult = "ok" | FolderNameError | "failed";
+
+/**
+ * Makes a new, empty folder called `rawName` inside `parentUri`. A name that is
+ * already taken there is refused (nothing is overwritten or renamed).
+ */
+export async function createFolder(
+	parentUri: string,
+	rawName: string,
+): Promise<CreateFolderResult> {
+	try {
+		await loadSdTrees();
+		const target = targetFor(parentUri, apiLevel());
+		const checked = checkFolderName(rawName, namesIn(target));
+		if (!checked.ok) return checked.error;
+		makeChild(target, checked.name);
+		return "ok";
+	} catch {
+		return "failed";
+	}
 }

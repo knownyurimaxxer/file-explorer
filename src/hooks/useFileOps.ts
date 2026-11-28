@@ -3,8 +3,10 @@ import { Alert } from "react-native";
 import { useI18n } from "../i18n/I18nContext";
 import { requestLegacyWriteAccess } from "../storage/fs";
 import {
+	createFolder as makeFolder,
 	runOperation,
 	sdVolumesNeeded,
+	type CreateFolderResult,
 	type OpItem,
 	type OpMode,
 	type OpProgress,
@@ -23,6 +25,9 @@ export type RunState = {
 	progress: OpProgress;
 	result: OpResult | null;
 };
+
+/** What came of making a folder; "cancelled" means the person backed out of a permission question. */
+export type CreateFolderOutcome = CreateFolderResult | "cancelled";
 
 /** How often the progress on screen is refreshed (a big folder reports every file). */
 const PROGRESS_MS = 120;
@@ -182,6 +187,24 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 		[execute, locale, t],
 	);
 
+	/** Makes a folder in the folder being shown, after the permission checks. */
+	const createFolder = useCallback(
+		async (name: string): Promise<CreateFolderOutcome> => {
+			if (busyRef.current) return "cancelled";
+			busyRef.current = true;
+			try {
+				if (!(await ensureReady("copy", [], currentUri))) return "cancelled";
+				const result = await makeFolder(currentUri, name);
+				feedback(result === "ok" ? "action" : "error");
+				if (result === "ok") onChanged();
+				return result;
+			} finally {
+				busyRef.current = false;
+			}
+		},
+		[currentUri, ensureReady, onChanged],
+	);
+
 	const stop = useCallback(() => {
 		stopRef.current = true;
 	}, []);
@@ -195,6 +218,7 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 		cancelClipboard,
 		paste,
 		remove,
+		createFolder,
 		stop,
 		closeRun,
 	};

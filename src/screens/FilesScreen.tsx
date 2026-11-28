@@ -25,6 +25,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { PasteBar, SelectionActions } from "../components/ActionBars";
 import Chip from "../components/Chip";
 import FileRow from "../components/FileRow";
+import NewFolderModal from "../components/NewFolderModal";
 import OperationModal from "../components/OperationModal";
 import SelectionHeader from "../components/SelectionHeader";
 import SortModal from "../components/SortModal";
@@ -84,6 +85,7 @@ export default function FilesScreen({
 	const crumbsRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	const [query, setQuery] = useState("");
 	const [sortOpen, setSortOpen] = useState(false);
+	const [newFolderOpen, setNewFolderOpen] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
 
 	const { uri, root, places, entries, error, canGoUp } = browser;
@@ -448,6 +450,23 @@ export default function FilesScreen({
 				</ScrollView>
 				<Pressable
 					accessibilityRole="button"
+					accessibilityLabel={t("folder.new")}
+					hitSlop={8}
+					onPress={() => {
+						feedback("action");
+						setNewFolderOpen(true);
+					}}
+					style={s.newFolderBtn}
+				>
+					<View>
+						<Ionicons name="folder-outline" size={24} color={onBg} />
+						<View style={s.newFolderPlus} pointerEvents="none">
+							<Ionicons name="add" size={14} color={onBg} />
+						</View>
+					</View>
+				</Pressable>
+				<Pressable
+					accessibilityRole="button"
 					accessibilityLabel={t("sort.button")}
 					hitSlop={8}
 					onPress={() => {
@@ -522,6 +541,12 @@ export default function FilesScreen({
 				onClose={() => setSortOpen(false)}
 			/>
 
+			<NewFolderModal
+				visible={newFolderOpen}
+				onSubmit={ops.createFolder}
+				onClose={() => setNewFolderOpen(false)}
+			/>
+
 			<OperationModal run={ops.run} onStop={ops.stop} onClose={ops.closeRun} />
 		</View>
 	);
@@ -582,6 +607,14 @@ const makeStyles = (t: Theme) =>
 			backgroundColor: t.accent,
 			alignItems: "center",
 			justifyContent: "center",
+		},
+		newFolderBtn: { padding: 4 },
+		// the plus sits inside the folder's body
+		newFolderPlus: {
+			...StyleSheet.absoluteFill,
+			alignItems: "center",
+			justifyContent: "center",
+			top: 2,
 		},
 		// 10 + the icon button's 4 of padding: the icon sits 14 from the edge
 		sortBtn: { padding: 4, marginRight: 10 },

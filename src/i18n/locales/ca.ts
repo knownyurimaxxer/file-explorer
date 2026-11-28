@@ -71,6 +71,15 @@ export const ca: Messages = {
 	"op.err.sd": "Sense accés a la targeta SD.",
 	"op.err.other": "Alguna cosa ha anat malament.",
 
+	// new folder
+	"folder.new": "Carpeta nova",
+	"folder.namePlaceholder": "Nom de la carpeta",
+	"folder.create": "Crea",
+	"folder.err.empty": "Escriu un nom per a la carpeta.",
+	"folder.err.invalid": "Aquest nom no és vàlid. No pot contenir «/».",
+	"folder.err.exists": "Ja hi ha un fitxer o una carpeta amb aquest nom aquí.",
+	"folder.err.failed": "No s'ha pogut crear la carpeta.",
+
 	// sd card
 	"sd.title": "Permet l'accés a la targeta SD",
 	"sd.body":

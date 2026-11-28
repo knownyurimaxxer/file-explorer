@@ -75,6 +75,15 @@ export const en = {
 	"op.err.sd": "No access to the SD card.",
 	"op.err.other": "Something went wrong.",
 
+	// new folder
+	"folder.new": "New folder",
+	"folder.namePlaceholder": "Folder name",
+	"folder.create": "Create",
+	"folder.err.empty": "Type a name for the folder.",
+	"folder.err.invalid": "That isn't a valid folder name. It can't contain “/”.",
+	"folder.err.exists": "There is already a file or folder with that name here.",
+	"folder.err.failed": "Couldn't create the folder.",
+
 	// sd card
 	"sd.title": "Allow access to the SD card",
 	"sd.body":

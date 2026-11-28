@@ -72,6 +72,15 @@ export const eu: Messages = {
 	"op.err.sd": "Ez dago SD txartelera sartzeko baimenik.",
 	"op.err.other": "Zerbait gaizki atera da.",
 
+	// new folder
+	"folder.new": "Karpeta berria",
+	"folder.namePlaceholder": "Karpetaren izena",
+	"folder.create": "Sortu",
+	"folder.err.empty": "Idatzi karpetaren izena.",
+	"folder.err.invalid": "Izen hori ez da baliozkoa. Ezin du «/» izan.",
+	"folder.err.exists": "Hemen badago izen hori duen fitxategi edo karpeta bat.",
+	"folder.err.failed": "Ezin izan da karpeta sortu.",
+
 	// sd card
 	"sd.title": "Eman SD txartelera sartzeko baimena",
 	"sd.body":

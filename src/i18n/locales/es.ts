@@ -72,6 +72,15 @@ export const es: Messages = {
 	"op.err.sd": "Sin acceso a la tarjeta SD.",
 	"op.err.other": "Algo salió mal.",
 
+	// new folder
+	"folder.new": "Nueva carpeta",
+	"folder.namePlaceholder": "Nombre de la carpeta",
+	"folder.create": "Crear",
+	"folder.err.empty": "Escribe un nombre para la carpeta.",
+	"folder.err.invalid": "Ese nombre no es válido. No puede contener «/».",
+	"folder.err.exists": "Ya hay un archivo o una carpeta con ese nombre aquí.",
+	"folder.err.failed": "No se pudo crear la carpeta.",
+
 	// sd card
 	"sd.title": "Permitir acceso a la tarjeta SD",
 	"sd.body":

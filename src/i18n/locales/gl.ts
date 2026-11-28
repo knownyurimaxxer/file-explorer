@@ -72,6 +72,15 @@ export const gl: Messages = {
 	"op.err.sd": "Sen acceso á tarxeta SD.",
 	"op.err.other": "Algo saíu mal.",
 
+	// new folder
+	"folder.new": "Novo cartafol",
+	"folder.namePlaceholder": "Nome do cartafol",
+	"folder.create": "Crear",
+	"folder.err.empty": "Escribe un nome para o cartafol.",
+	"folder.err.invalid": "Ese nome non é válido. Non pode conter «/».",
+	"folder.err.exists": "Xa hai un ficheiro ou un cartafol con ese nome aquí.",
+	"folder.err.failed": "Non se puido crear o cartafol.",
+
 	// sd card
 	"sd.title": "Permitir o acceso á tarxeta SD",
 	"sd.body":
