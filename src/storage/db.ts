@@ -4,6 +4,7 @@
  * the app to change: the app never copies or stores your files.
  */
 import * as SQLite from "expo-sqlite";
+import type { Share } from "../utils/remote";
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -19,6 +20,16 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
 				CREATE TABLE IF NOT EXISTS sd_access (
 					volume TEXT PRIMARY KEY NOT NULL,
 					tree   TEXT NOT NULL
+				);
+				CREATE TABLE IF NOT EXISTS shares (
+					id       TEXT PRIMARY KEY NOT NULL,
+					name     TEXT NOT NULL,
+					protocol TEXT NOT NULL,
+					host     TEXT NOT NULL,
+					port     INTEGER NOT NULL,
+					share    TEXT NOT NULL,
+					root     TEXT NOT NULL,
+					username TEXT NOT NULL
 				);
 			`);
 			return db;
@@ -93,4 +104,45 @@ export async function setSdTree(volume: string, tree: string): Promise<void> {
 		"INSERT INTO sd_access (volume, tree) VALUES (?, ?) ON CONFLICT(volume) DO UPDATE SET tree = excluded.tree",
 		[volume, tree],
 	);
+}
+
+/** A saved network share without its password (that lives in the secure store, see shares.ts). */
+export type ShareRow = Omit<Share, "password">;
+
+/** The saved shares, in the order they were added. Not part of the settings: "Reset settings" leaves them alone. */
+export async function getShareRows(): Promise<ShareRow[]> {
+	try {
+		const db = await getDb();
+		return await db.getAllAsync<ShareRow>(
+			"SELECT id, name, protocol, host, port, share, root, username FROM shares ORDER BY rowid",
+		);
+	} catch {
+		return []; /* no database: no shares */
+	}
+}
+
+export async function putShareRow(row: ShareRow): Promise<void> {
+	const db = await getDb();
+	await db.runAsync(
+		`INSERT INTO shares (id, name, protocol, host, port, share, root, username)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		 ON CONFLICT(id) DO UPDATE SET name = excluded.name, protocol = excluded.protocol,
+		   host = excluded.host, port = excluded.port, share = excluded.share,
+		   root = excluded.root, username = excluded.username`,
+		[
+			row.id,
+			row.name,
+			row.protocol,
+			row.host,
+			row.port,
+			row.share,
+			row.root,
+			row.username,
+		],
+	);
+}
+
+export async function deleteShareRow(id: string): Promise<void> {
+	const db = await getDb();
+	await db.runAsync("DELETE FROM shares WHERE id = ?", [id]);
 }

@@ -4,13 +4,31 @@ import { useTheme } from "../theme/ThemeContext";
 import { Theme } from "../types";
 import { readableOn } from "../utils/format";
 
-type Props = { label: string; active: boolean; onPress: () => void };
+type Props = {
+	label: string;
+	active: boolean;
+	onPress: () => void;
+	onLongPress?: () => void;
+	accessibilityLabel?: string;
+};
 
-export default function Chip({ label, active, onPress }: Props) {
+export default function Chip({
+	label,
+	active,
+	onPress,
+	onLongPress,
+	accessibilityLabel,
+}: Props) {
 	const theme = useTheme();
 	const s = useMemo(() => makeStyles(theme), [theme]);
 	return (
-		<Pressable onPress={onPress} style={[s.chip, active && s.chipActive]}>
+		<Pressable
+			onPress={onPress}
+			onLongPress={onLongPress}
+			accessibilityRole="button"
+			accessibilityLabel={accessibilityLabel}
+			style={[s.chip, active && s.chipActive]}
+		>
 			<Text style={[s.text, active && s.textActive]}>{label}</Text>
 		</Pressable>
 	);

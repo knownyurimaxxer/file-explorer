@@ -81,6 +81,39 @@ export const gl: Messages = {
 	"folder.err.exists": "Xa hai un ficheiro ou un cartafol con ese nome aquí.",
 	"folder.err.failed": "Non se puido crear o cartafol.",
 
+	// network shares
+	"files.remoteError": "Non se pode acceder a este recurso compartido.",
+	"files.opening": "Abrindo {name}…",
+	"share.add": "Engadir recurso compartido",
+	"share.edit": "Editar recurso compartido",
+	"share.remove": "Quitar recurso compartido",
+	"share.removeBody":
+		"«{name}» quitarase desta app. Non se borra nada do servidor.",
+	"share.name": "Nome",
+	"share.namePlaceholder": "O meu NAS",
+	"share.protocol": "Tipo",
+	"share.host": "Enderezo do servidor",
+	"share.hostPlaceholder": "192.168.1.10 ou nas.local",
+	"share.port": "Porto",
+	"share.shareName": "Cartafol compartido",
+	"share.shareNamePlaceholder": "Nome do recurso no servidor",
+	"share.root": "Cartafol de inicio (opcional)",
+	"share.user": "Usuario",
+	"share.userHint": "Déixao baleiro para acceso de convidado ou anónimo.",
+	"share.password": "Contrasinal",
+	"share.test": "Probar a conexión",
+	"share.testing": "Probando…",
+	"share.testOk": "Conectado.",
+	"share.testFail": "Non se puido conectar. {detail}",
+	"share.save": "Gardar",
+	"share.err.name": "Ponlle un nome ao recurso.",
+	"share.err.host": "Escribe o enderezo do servidor.",
+	"share.err.port": "O porto debe ser un número do 1 ao 65535.",
+	"share.err.share": "Escribe o nome do cartafol compartido.",
+	"share.err.save": "Non se puido gardar o recurso.",
+	"share.unavailable":
+		"Os recursos de rede non están dispoñibles nesta versión da app.",
+
 	// sd card
 	"sd.title": "Permitir o acceso á tarxeta SD",
 	"sd.body":
@@ -149,7 +182,8 @@ export const gl: Messages = {
 	"settings.languageSystem": "Predeterminado do sistema",
 	"settings.files": "Ficheiros",
 	"settings.showHidden": "Mostrar ficheiros ocultos",
-	"settings.showHiddenHint": "Ficheiros e cartafoles cuxo nome comeza cun punto.",
+	"settings.showHiddenHint":
+		"Ficheiros e cartafoles cuxo nome comeza cun punto.",
 	"settings.haptics": "Vibración",
 	"settings.hapticsToggle": "Resposta táctil",
 	"settings.hapticsHint": "Vibracións curtas ao tocar botóns.",

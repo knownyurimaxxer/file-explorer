@@ -31,6 +31,7 @@ export function fsPath(uri: string): string {
 
 /** Which volume a file:// address is on, or null if it isn't inside one. */
 export function volumeOf(uri: string): Volume | null {
+	if (!uri.startsWith(SCHEME)) return null;
 	const path = fsPath(uri);
 	if (!path.startsWith(STORAGE)) return null;
 	const parts = path.slice(STORAGE.length).split("/");
@@ -75,7 +76,9 @@ export function treeTarget(
 	if (!m) return null;
 	const docId = safeDecode(m[1]);
 	const i = docId.indexOf(":");
-	return i < 0 ? null : { volume: docId.slice(0, i), path: docId.slice(i + 1) };
+	return i < 0
+		? null
+		: { volume: docId.slice(0, i), path: docId.slice(i + 1) };
 }
 
 /** True when the granted folder is the very top of that card. */

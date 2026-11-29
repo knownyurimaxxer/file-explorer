@@ -81,6 +81,39 @@ export const es: Messages = {
 	"folder.err.exists": "Ya hay un archivo o una carpeta con ese nombre aquí.",
 	"folder.err.failed": "No se pudo crear la carpeta.",
 
+	// network shares
+	"files.remoteError": "No se puede acceder a este recurso compartido.",
+	"files.opening": "Abriendo {name}…",
+	"share.add": "Añadir recurso compartido",
+	"share.edit": "Editar recurso compartido",
+	"share.remove": "Quitar recurso compartido",
+	"share.removeBody":
+		"«{name}» se quitará de esta app. No se borra nada del servidor.",
+	"share.name": "Nombre",
+	"share.namePlaceholder": "Mi NAS",
+	"share.protocol": "Tipo",
+	"share.host": "Dirección del servidor",
+	"share.hostPlaceholder": "192.168.1.10 o nas.local",
+	"share.port": "Puerto",
+	"share.shareName": "Carpeta compartida",
+	"share.shareNamePlaceholder": "Nombre del recurso en el servidor",
+	"share.root": "Carpeta de inicio (opcional)",
+	"share.user": "Usuario",
+	"share.userHint": "Déjalo vacío para acceso de invitado o anónimo.",
+	"share.password": "Contraseña",
+	"share.test": "Probar conexión",
+	"share.testing": "Probando…",
+	"share.testOk": "Conectado.",
+	"share.testFail": "No se pudo conectar. {detail}",
+	"share.save": "Guardar",
+	"share.err.name": "Ponle un nombre al recurso.",
+	"share.err.host": "Escribe la dirección del servidor.",
+	"share.err.port": "El puerto debe ser un número del 1 al 65535.",
+	"share.err.share": "Escribe el nombre de la carpeta compartida.",
+	"share.err.save": "No se pudo guardar el recurso.",
+	"share.unavailable":
+		"Los recursos de red no están disponibles en esta versión de la app.",
+
 	// sd card
 	"sd.title": "Permitir acceso a la tarjeta SD",
 	"sd.body":
@@ -149,7 +182,8 @@ export const es: Messages = {
 	"settings.languageSystem": "Predeterminado del sistema",
 	"settings.files": "Archivos",
 	"settings.showHidden": "Mostrar archivos ocultos",
-	"settings.showHiddenHint": "Archivos y carpetas cuyo nombre empieza por un punto.",
+	"settings.showHiddenHint":
+		"Archivos y carpetas cuyo nombre empieza por un punto.",
 	"settings.haptics": "Vibración",
 	"settings.hapticsToggle": "Respuesta háptica",
 	"settings.hapticsHint": "Vibraciones cortas al tocar botones.",

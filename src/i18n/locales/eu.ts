@@ -78,8 +78,42 @@ export const eu: Messages = {
 	"folder.create": "Sortu",
 	"folder.err.empty": "Idatzi karpetaren izena.",
 	"folder.err.invalid": "Izen hori ez da baliozkoa. Ezin du «/» izan.",
-	"folder.err.exists": "Hemen badago izen hori duen fitxategi edo karpeta bat.",
+	"folder.err.exists":
+		"Hemen badago izen hori duen fitxategi edo karpeta bat.",
 	"folder.err.failed": "Ezin izan da karpeta sortu.",
+
+	// network shares
+	"files.remoteError": "Ezin da partekatutako baliabide honetara sartu.",
+	"files.opening": "{name} irekitzen…",
+	"share.add": "Gehitu partekatutako baliabidea",
+	"share.edit": "Editatu partekatutako baliabidea",
+	"share.remove": "Kendu partekatutako baliabidea",
+	"share.removeBody":
+		"«{name}» aplikazio honetatik kenduko da. Zerbitzarian ez da ezer ezabatzen.",
+	"share.name": "Izena",
+	"share.namePlaceholder": "Nire NAS",
+	"share.protocol": "Mota",
+	"share.host": "Zerbitzariaren helbidea",
+	"share.hostPlaceholder": "192.168.1.10 edo nas.local",
+	"share.port": "Ataka",
+	"share.shareName": "Partekatutako karpeta",
+	"share.shareNamePlaceholder": "Baliabidearen izena zerbitzarian",
+	"share.root": "Hasierako karpeta (aukerakoa)",
+	"share.user": "Erabiltzailea",
+	"share.userHint": "Utzi hutsik gonbidatu edo anonimo gisa sartzeko.",
+	"share.password": "Pasahitza",
+	"share.test": "Probatu konexioa",
+	"share.testing": "Probatzen…",
+	"share.testOk": "Konektatuta.",
+	"share.testFail": "Ezin izan da konektatu. {detail}",
+	"share.save": "Gorde",
+	"share.err.name": "Jarri izena baliabideari.",
+	"share.err.host": "Idatzi zerbitzariaren helbidea.",
+	"share.err.port": "Atakak 1etik 65535erako zenbakia izan behar du.",
+	"share.err.share": "Idatzi partekatutako karpetaren izena.",
+	"share.err.save": "Ezin izan da baliabidea gorde.",
+	"share.unavailable":
+		"Sareko baliabideak ez daude erabilgarri aplikazioaren bertsio honetan.",
 
 	// sd card
 	"sd.title": "Eman SD txartelera sartzeko baimena",
@@ -151,7 +185,8 @@ export const eu: Messages = {
 	"settings.languageSystem": "Sistemaren lehenetsia",
 	"settings.files": "Fitxategiak",
 	"settings.showHidden": "Erakutsi ezkutuko fitxategiak",
-	"settings.showHiddenHint": "Izena puntu batekin hasten den fitxategi eta karpetak.",
+	"settings.showHiddenHint":
+		"Izena puntu batekin hasten den fitxategi eta karpetak.",
 	"settings.haptics": "Bibrazioa",
 	"settings.hapticsToggle": "Ukipen-erantzuna",
 	"settings.hapticsHint": "Bibrazio laburrak botoiak sakatzean.",

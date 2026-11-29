@@ -78,8 +78,42 @@ export const pt: Messages = {
 	"folder.create": "Criar",
 	"folder.err.empty": "Escreva um nome para a pasta.",
 	"folder.err.invalid": "Esse nome não é válido. Não pode conter «/».",
-	"folder.err.exists": "Já existe um ficheiro ou uma pasta com esse nome aqui.",
+	"folder.err.exists":
+		"Já existe um ficheiro ou uma pasta com esse nome aqui.",
 	"folder.err.failed": "Não foi possível criar a pasta.",
+
+	// network shares
+	"files.remoteError": "Não é possível aceder a esta partilha.",
+	"files.opening": "A abrir {name}…",
+	"share.add": "Adicionar partilha",
+	"share.edit": "Editar partilha",
+	"share.remove": "Remover partilha",
+	"share.removeBody":
+		"«{name}» será removida desta app. Nada é apagado no servidor.",
+	"share.name": "Nome",
+	"share.namePlaceholder": "O meu NAS",
+	"share.protocol": "Tipo",
+	"share.host": "Endereço do servidor",
+	"share.hostPlaceholder": "192.168.1.10 ou nas.local",
+	"share.port": "Porta",
+	"share.shareName": "Pasta partilhada",
+	"share.shareNamePlaceholder": "Nome da partilha no servidor",
+	"share.root": "Pasta inicial (opcional)",
+	"share.user": "Utilizador",
+	"share.userHint": "Deixe vazio para acesso de convidado ou anónimo.",
+	"share.password": "Palavra-passe",
+	"share.test": "Testar ligação",
+	"share.testing": "A testar…",
+	"share.testOk": "Ligado.",
+	"share.testFail": "Não foi possível ligar. {detail}",
+	"share.save": "Guardar",
+	"share.err.name": "Dê um nome à partilha.",
+	"share.err.host": "Escreva o endereço do servidor.",
+	"share.err.port": "A porta deve ser um número de 1 a 65535.",
+	"share.err.share": "Escreva o nome da pasta partilhada.",
+	"share.err.save": "Não foi possível guardar a partilha.",
+	"share.unavailable":
+		"As partilhas de rede não estão disponíveis nesta versão da app.",
 
 	// sd card
 	"sd.title": "Permitir o acesso ao cartão SD",
@@ -151,7 +185,8 @@ export const pt: Messages = {
 	"settings.languageSystem": "Predefinição do sistema",
 	"settings.files": "Ficheiros",
 	"settings.showHidden": "Mostrar ficheiros ocultos",
-	"settings.showHiddenHint": "Ficheiros e pastas cujo nome começa com um ponto.",
+	"settings.showHiddenHint":
+		"Ficheiros e pastas cujo nome começa com um ponto.",
 	"settings.haptics": "Vibração",
 	"settings.hapticsToggle": "Resposta háptica",
 	"settings.hapticsHint": "Vibrações curtas ao tocar em botões.",

@@ -18,18 +18,21 @@ import type { Entry, Place } from "../types";
 import { kindOf, mimeOf } from "../utils/fileTypes";
 import { visibleOnly } from "../utils/hidden";
 import { providerUriFor } from "../utils/openUri";
+import { isRemoteUri, remoteUri } from "../utils/remote";
+import { volumeLabels } from "../utils/volumeNames";
 import { DEFAULT_SORT, sortEntries, type SortOrder } from "../utils/sorting";
 import type { WalkItem } from "../utils/walk";
+import { nativeVolumes } from "./remote/native";
+import { remoteMeta } from "./remote/api";
+import { listShares } from "./shares";
 
 /** What one entry of a folder looks like straight off the disk. */
 export function listRaw(uri: string): WalkItem[] {
-	return new Directory(uri).list().map(
-		(entry): WalkItem => ({
-			name: entry.name,
-			uri: entry.uri,
-			isDirectory: entry instanceof Directory,
-		}),
-	);
+	return new Directory(uri).list().map((entry): WalkItem => ({
+		name: entry.name,
+		uri: entry.uri,
+		isDirectory: entry instanceof Directory,
+	}));
 }
 
 /** The size of a file in bytes (0 if it can't be read). The cheap property first, `info()` as a fallback. */
@@ -74,14 +77,12 @@ export function listFolder(
 	showHidden = false,
 	sort: SortOrder = DEFAULT_SORT,
 ): Entry[] {
-	const entries = visibleOnly(listRaw(uri), showHidden).map(
-		(e): Entry => ({
-			name: e.name,
-			uri: e.uri,
-			isDirectory: e.isDirectory,
-			kind: kindOf(e.name, e.isDirectory),
-		}),
-	);
+	const entries = visibleOnly(listRaw(uri), showHidden).map((e): Entry => ({
+		name: e.name,
+		uri: e.uri,
+		isDirectory: e.isDirectory,
+		kind: kindOf(e.name, e.isDirectory),
+	}));
 	return sortEntries(entries, sort, (e) => readMeta(e.uri));
 }
 
@@ -92,6 +93,7 @@ const metaCache = new Map<string, FileMeta>();
 
 /** Size and last-change time of a file (remembered, so scrolling back is free). */
 export function readMeta(uri: string): FileMeta {
+	if (isRemoteUri(uri)) return remoteMeta(uri); // seen when the share's folder was listed
 	const cached = metaCache.get(uri);
 	if (cached) return cached;
 	let meta: FileMeta = { size: null, modifiedAt: null };
@@ -102,7 +104,9 @@ export function readMeta(uri: string): FileMeta {
 		};
 		meta = {
 			size: typeof info.size === "number" ? info.size : null,
-			modifiedAt: info.modificationTime ? toMs(info.modificationTime) : null,
+			modifiedAt: info.modificationTime
+				? toMs(info.modificationTime)
+				: null,
 		};
 	} catch {
 		/* no details for this one */
@@ -124,7 +128,8 @@ const folderExists = (uri: string): boolean => {
 };
 
 /**
- * The quick places: the internal storage, any SD card or USB drive, and the
+ * The quick places: the internal storage, any SD card or USB drive (each with
+ * the name the device gives it), the network shares the person added, and the
  * usual folders of the internal storage that exist on this phone.
  */
 export function findPlaces(): Place[] {
@@ -132,20 +137,38 @@ export function findPlaces(): Place[] {
 		{ id: "internal", labelKey: "place.internal", uri: INTERNAL_ROOT },
 	];
 	try {
-		for (const entry of new Directory(VOLUMES_DIR).list()) {
-			if (entry instanceof Directory && !NOT_VOLUMES.includes(entry.name))
-				places.push({
-					id: `volume:${entry.name}`,
-					labelKey: "place.sd",
-					uri: entry.uri,
-				});
-		}
+		const found = new Directory(VOLUMES_DIR)
+			.list()
+			.filter(
+				(e): e is Directory =>
+					e instanceof Directory && !NOT_VOLUMES.includes(e.name),
+			);
+		const labels = volumeLabels(
+			found.map((e) => e.name),
+			nativeVolumes(),
+		);
+		for (const entry of found)
+			places.push({
+				id: `volume:${entry.name}`,
+				// Without a name from the device: the generic one.
+				...(labels[entry.name]
+					? { label: labels[entry.name] }
+					: { labelKey: "place.sd" as const }),
+				uri: entry.uri,
+			});
 	} catch {
 		/* the list of volumes isn't readable: internal storage only */
 	}
+	for (const share of listShares())
+		places.push({
+			id: `share:${share.id}`,
+			label: share.name,
+			uri: remoteUri(share.id),
+		});
 	for (const p of PLACE_FOLDERS) {
 		const uri = `${INTERNAL_ROOT}/${p.folder}`;
-		if (folderExists(uri)) places.push({ id: p.id, labelKey: p.label, uri });
+		if (folderExists(uri))
+			places.push({ id: p.id, labelKey: p.label, uri });
 	}
 	return places;
 }
@@ -193,11 +216,14 @@ export async function openFile(uri: string, name: string): Promise<OpenResult> {
 	const problems: string[] = [];
 	for (const data of candidates) {
 		try {
-			await IntentLauncher.startActivityAsync("android.intent.action.VIEW", {
-				data,
-				type,
-				flags: 1, // FLAG_GRANT_READ_URI_PERMISSION
-			});
+			await IntentLauncher.startActivityAsync(
+				"android.intent.action.VIEW",
+				{
+					data,
+					type,
+					flags: 1, // FLAG_GRANT_READ_URI_PERMISSION
+				},
+			);
 			return { status: "ok" };
 		} catch (e) {
 			const message = String(e instanceof Error ? e.message : e);
@@ -250,7 +276,8 @@ export async function openAllFilesAccessSettings(): Promise<void> {
  * access" covers it).
  */
 export async function requestLegacyWriteAccess(): Promise<boolean> {
-	if (Platform.OS !== "android" || Number(Platform.Version) >= 30) return true;
+	if (Platform.OS !== "android" || Number(Platform.Version) >= 30)
+		return true;
 	try {
 		const result = await PermissionsAndroid.request(
 			PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
@@ -263,7 +290,8 @@ export async function requestLegacyWriteAccess(): Promise<boolean> {
 
 /** Android 10 and older: the ordinary "read storage" permission. True when granted. */
 export async function requestLegacyReadAccess(): Promise<boolean> {
-	if (Platform.OS !== "android" || Number(Platform.Version) >= 30) return true;
+	if (Platform.OS !== "android" || Number(Platform.Version) >= 30)
+		return true;
 	try {
 		const result = await PermissionsAndroid.request(
 			PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,

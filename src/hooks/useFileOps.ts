@@ -15,6 +15,7 @@ import {
 import { hasSdAccess, pickSdRoot } from "../storage/saf";
 import { feedback } from "../utils/feedback";
 import { formatCount } from "../utils/format";
+import { isRemoteUri } from "../utils/remote";
 
 /** What was copied or cut, waiting to be pasted into a folder. */
 export type Clipboard = { mode: "copy" | "move"; items: OpItem[] };
@@ -87,7 +88,11 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 			items: OpItem[],
 			destUri: string | null,
 		): Promise<boolean> => {
-			if (!(await requestLegacyWriteAccess())) {
+			// Only touching shares: the phone's storage permissions don't matter.
+			const touchesPhone =
+				items.some((i) => !isRemoteUri(i.uri)) ||
+				(destUri !== null && !isRemoteUri(destUri));
+			if (touchesPhone && !(await requestLegacyWriteAccess())) {
 				await tell(t("op.cantTitle"), t("op.needWrite"));
 				return false;
 			}
@@ -130,7 +135,9 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 						const now = Date.now();
 						if (now - last < PROGRESS_MS) return;
 						last = now;
-						setRun((r) => (r && !r.result ? { ...r, progress } : r));
+						setRun((r) =>
+							r && !r.result ? { ...r, progress } : r,
+						);
 					},
 					() => stopRef.current,
 				);
@@ -141,7 +148,9 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 				});
 				if (mode !== "delete") setClipboard(null);
 				feedback(
-					result.failures.length > 0 || result.stopped ? "error" : "action",
+					result.failures.length > 0 || result.stopped
+						? "error"
+						: "action",
 				);
 				onChanged();
 			} finally {
@@ -162,7 +171,8 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 	const cancelClipboard = useCallback(() => setClipboard(null), []);
 
 	const paste = useCallback(() => {
-		if (clipboard) void execute(clipboard.mode, clipboard.items, currentUri);
+		if (clipboard)
+			void execute(clipboard.mode, clipboard.items, currentUri);
 	}, [clipboard, currentUri, execute]);
 
 	/** Asks first (it can't be undone); `onConfirmed` runs right before the work starts. */
@@ -193,7 +203,8 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 			if (busyRef.current) return "cancelled";
 			busyRef.current = true;
 			try {
-				if (!(await ensureReady("copy", [], currentUri))) return "cancelled";
+				if (!(await ensureReady("copy", [], currentUri)))
+					return "cancelled";
 				const result = await makeFolder(currentUri, name);
 				feedback(result === "ok" ? "action" : "error");
 				if (result === "ok") onChanged();

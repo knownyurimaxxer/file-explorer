@@ -77,8 +77,42 @@ export const ca: Messages = {
 	"folder.create": "Crea",
 	"folder.err.empty": "Escriu un nom per a la carpeta.",
 	"folder.err.invalid": "Aquest nom no és vàlid. No pot contenir «/».",
-	"folder.err.exists": "Ja hi ha un fitxer o una carpeta amb aquest nom aquí.",
+	"folder.err.exists":
+		"Ja hi ha un fitxer o una carpeta amb aquest nom aquí.",
 	"folder.err.failed": "No s'ha pogut crear la carpeta.",
+
+	// network shares
+	"files.remoteError": "No es pot accedir a aquest recurs compartit.",
+	"files.opening": "S'està obrint {name}…",
+	"share.add": "Afegeix un recurs compartit",
+	"share.edit": "Edita el recurs compartit",
+	"share.remove": "Treu el recurs compartit",
+	"share.removeBody":
+		"«{name}» se suprimirà d'aquesta app. No s'esborra res del servidor.",
+	"share.name": "Nom",
+	"share.namePlaceholder": "El meu NAS",
+	"share.protocol": "Tipus",
+	"share.host": "Adreça del servidor",
+	"share.hostPlaceholder": "192.168.1.10 o nas.local",
+	"share.port": "Port",
+	"share.shareName": "Carpeta compartida",
+	"share.shareNamePlaceholder": "Nom del recurs al servidor",
+	"share.root": "Carpeta d'inici (opcional)",
+	"share.user": "Usuari",
+	"share.userHint": "Deixa-ho buit per a accés de convidat o anònim.",
+	"share.password": "Contrasenya",
+	"share.test": "Prova la connexió",
+	"share.testing": "Provant…",
+	"share.testOk": "Connectat.",
+	"share.testFail": "No s'ha pogut connectar. {detail}",
+	"share.save": "Desa",
+	"share.err.name": "Posa un nom al recurs.",
+	"share.err.host": "Escriu l'adreça del servidor.",
+	"share.err.port": "El port ha de ser un número de l'1 al 65535.",
+	"share.err.share": "Escriu el nom de la carpeta compartida.",
+	"share.err.save": "No s'ha pogut desar el recurs.",
+	"share.unavailable":
+		"Els recursos de xarxa no estan disponibles en aquesta versió de l'app.",
 
 	// sd card
 	"sd.title": "Permet l'accés a la targeta SD",
@@ -149,7 +183,8 @@ export const ca: Messages = {
 	"settings.languageSystem": "Predeterminat del sistema",
 	"settings.files": "Fitxers",
 	"settings.showHidden": "Mostra els fitxers ocults",
-	"settings.showHiddenHint": "Fitxers i carpetes el nom dels quals comença amb un punt.",
+	"settings.showHiddenHint":
+		"Fitxers i carpetes el nom dels quals comença amb un punt.",
 	"settings.haptics": "Vibració",
 	"settings.hapticsToggle": "Resposta tàctil",
 	"settings.hapticsHint": "Vibracions curtes en tocar botons.",

@@ -79,3 +79,32 @@ describe("extensionOf", () => {
 		expect(extensionOf("trailing.")).toBe("");
 	});
 });
+
+describe("remote addresses", () => {
+	const SHARE = "remote://abc";
+
+	it("keeps them as they are, without trailing slashes", () => {
+		expect(trimSlash(`${SHARE}/a/`)).toBe(`${SHARE}/a`);
+		expect(trimSlash(SHARE)).toBe(SHARE);
+		expect(sameUri(`${SHARE}/a/`, `${SHARE}/a`)).toBe(true);
+	});
+
+	it("finds the folder above, stopping at the top of the share", () => {
+		expect(parentUri(`${SHARE}/a/b`)).toBe(`${SHARE}/a`);
+		expect(parentUri(`${SHARE}/a`)).toBe(SHARE);
+		expect(parentUri(SHARE)).toBe(SHARE);
+	});
+
+	it("knows what is inside what", () => {
+		expect(isInside(`${SHARE}/a`, SHARE)).toBe(true);
+		expect(isInside("remote://abcd/a", SHARE)).toBe(false);
+		expect(isInside("file:///a", SHARE)).toBe(false);
+	});
+
+	it("makes crumbs from the share down", () => {
+		expect(crumbsBelow(`${SHARE}/My%20Files/b`, SHARE)).toEqual([
+			{ name: "My Files", uri: `${SHARE}/My%20Files` },
+			{ name: "b", uri: `${SHARE}/My%20Files/b` },
+		]);
+	});
+});

@@ -49,13 +49,7 @@ export type FileKind =
 
 /** The groups the Storage tab adds sizes up into. */
 export type StatCategory =
-	| "image"
-	| "video"
-	| "audio"
-	| "document"
-	| "archive"
-	| "apk"
-	| "other";
+	"image" | "video" | "audio" | "document" | "archive" | "apk" | "other";
 
 /** One line of a folder listing. */
 export type Entry = {
@@ -77,7 +71,9 @@ export type SearchHit = Entry & {
 /** A quick-access location shown as a chip at the top of the Files tab. */
 export type Place = {
 	id: string;
-	/** Text (see i18n) for the chip. */
-	labelKey: MessageKey;
+	/** Text (see i18n) for the chip, when the name is one of the app's own. */
+	labelKey?: MessageKey;
+	/** The name itself, when it comes from the device or from the person (an SD card's label, a share's name). Wins over labelKey. */
+	label?: string;
 	uri: string;
 };
