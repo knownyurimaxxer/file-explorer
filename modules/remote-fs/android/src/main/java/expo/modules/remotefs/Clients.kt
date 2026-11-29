@@ -51,7 +51,8 @@ class SmbClient(config: ShareConfig) : RemoteClient {
     val root = BaseContext(PropertyConfiguration(props))
     context =
       if (config.username.isBlank()) {
-        root.withGuestCredentials()
+        // No user typed: the server's "guest" account (jcifs-ng has no shortcut for it in every version).
+        root.withCredentials(NtlmPasswordAuthenticator("", "guest", ""))
       } else {
         // "DOMAIN\user" or "DOMAIN;user" carries the domain along.
         val raw = config.username.trim()
