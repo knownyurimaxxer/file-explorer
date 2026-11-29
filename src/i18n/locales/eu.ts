@@ -115,6 +115,34 @@ export const eu: Messages = {
 	"share.unavailable":
 		"Sareko baliabideak ez daude erabilgarri aplikazioaren bertsio honetan.",
 
+	// gallery
+	"tab.gallery": "Galeria",
+	"gallery.camera": "Kamera",
+	"gallery.count": "{n} elementu",
+	"gallery.hide": "Ezkutatu galeria hau",
+	"gallery.unhide": "Erakutsi galeria hau berriro",
+	"gallery.showHidden": "Erakutsi ezkutuko galeriak",
+	"gallery.hideHidden": "Utzi ezkutuko galeriak erakusteari",
+	"gallery.empty": "Ez da argazkirik edo bideorik aurkitu.",
+	"gallery.allHidden":
+		"Galeria guztiak ezkutuan daude. Ukitu begiaren botoia erakusteko.",
+	"gallery.unavailable":
+		"Galeria ez dago erabilgarri aplikazioaren bertsio honetan.",
+	"gallery.error": "Ezin izan dira zure argazkiak eta bideoak irakurri.",
+	"gallery.byDay": "Egunak",
+	"gallery.byMonth": "Hilabeteak",
+	"gallery.byYear": "Urteak",
+	"gallery.videoError": "Bideo hau ezin da erreproduzitu.",
+	"gallery.close": "Itxi",
+	"gallery.addFolder": "Gehitu karpeta hau Galeriara",
+	"gallery.removeFolder": "Kendu karpeta hau Galeriatik",
+	"gallery.added":
+		"Galeriara gehitu da. Karpeta honetako eta bere azpikarpetetako argazkiak eta bideoak Galeria fitxan agertuko dira.",
+	"gallery.included": "Karpeta hau dagoeneko Galeriaren parte da.",
+	"gallery.removeSource": "Kendu «{name}» Galeriatik",
+	"gallery.loadError":
+		"Ezin izan da fitxategi hau partekatutako baliabidetik lortu.",
+
 	// sd card
 	"sd.title": "Eman SD txartelera sartzeko baimena",
 	"sd.body":

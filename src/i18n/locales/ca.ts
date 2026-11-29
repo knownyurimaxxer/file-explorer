@@ -114,6 +114,34 @@ export const ca: Messages = {
 	"share.unavailable":
 		"Els recursos de xarxa no estan disponibles en aquesta versió de l'app.",
 
+	// gallery
+	"tab.gallery": "Galeria",
+	"gallery.camera": "Càmera",
+	"gallery.count": "{n} elements",
+	"gallery.hide": "Amaga aquesta galeria",
+	"gallery.unhide": "Torna a mostrar aquesta galeria",
+	"gallery.showHidden": "Mostra les galeries amagades",
+	"gallery.hideHidden": "Deixa de mostrar les galeries amagades",
+	"gallery.empty": "No s'han trobat fotos ni vídeos.",
+	"gallery.allHidden":
+		"Totes les galeries estan amagades. Toca el botó de l'ull per mostrar-les.",
+	"gallery.unavailable":
+		"La galeria no està disponible en aquesta versió de l'app.",
+	"gallery.error": "No s'han pogut llegir les teves fotos i vídeos.",
+	"gallery.byDay": "Dies",
+	"gallery.byMonth": "Mesos",
+	"gallery.byYear": "Anys",
+	"gallery.videoError": "Aquest vídeo no es pot reproduir.",
+	"gallery.close": "Tanca",
+	"gallery.addFolder": "Afegeix aquesta carpeta a la Galeria",
+	"gallery.removeFolder": "Treu aquesta carpeta de la Galeria",
+	"gallery.added":
+		"Afegida a la Galeria. Les fotos i vídeos d'aquesta carpeta i de les seves subcarpetes apareixeran a la pestanya Galeria.",
+	"gallery.included": "Aquesta carpeta ja forma part de la Galeria.",
+	"gallery.removeSource": "Treu «{name}» de la Galeria",
+	"gallery.loadError":
+		"No s'ha pogut obtenir aquest fitxer del recurs compartit.",
+
 	// sd card
 	"sd.title": "Permet l'accés a la targeta SD",
 	"sd.body":

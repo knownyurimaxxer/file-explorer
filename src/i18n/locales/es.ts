@@ -114,6 +114,34 @@ export const es: Messages = {
 	"share.unavailable":
 		"Los recursos de red no están disponibles en esta versión de la app.",
 
+	// gallery
+	"tab.gallery": "Galería",
+	"gallery.camera": "Cámara",
+	"gallery.count": "{n} elementos",
+	"gallery.hide": "Ocultar esta galería",
+	"gallery.unhide": "Volver a mostrar esta galería",
+	"gallery.showHidden": "Mostrar galerías ocultas",
+	"gallery.hideHidden": "Dejar de mostrar galerías ocultas",
+	"gallery.empty": "No se encontraron fotos ni vídeos.",
+	"gallery.allHidden":
+		"Todas las galerías están ocultas. Toca el botón del ojo para mostrarlas.",
+	"gallery.unavailable":
+		"La galería no está disponible en esta versión de la app.",
+	"gallery.error": "No se pudieron leer tus fotos y vídeos.",
+	"gallery.byDay": "Días",
+	"gallery.byMonth": "Meses",
+	"gallery.byYear": "Años",
+	"gallery.videoError": "Este vídeo no se puede reproducir.",
+	"gallery.close": "Cerrar",
+	"gallery.addFolder": "Añadir esta carpeta a la Galería",
+	"gallery.removeFolder": "Quitar esta carpeta de la Galería",
+	"gallery.added":
+		"Añadida a la Galería. Las fotos y vídeos de esta carpeta y sus subcarpetas aparecerán en la pestaña Galería.",
+	"gallery.included": "Esta carpeta ya forma parte de la Galería.",
+	"gallery.removeSource": "Quitar «{name}» de la Galería",
+	"gallery.loadError":
+		"No se pudo obtener este archivo del recurso compartido.",
+
 	// sd card
 	"sd.title": "Permitir acceso a la tarjeta SD",
 	"sd.body":

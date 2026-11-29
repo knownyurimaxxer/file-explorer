@@ -21,6 +21,12 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
 					volume TEXT PRIMARY KEY NOT NULL,
 					tree   TEXT NOT NULL
 				);
+				CREATE TABLE IF NOT EXISTS gallery_sources (
+					uri TEXT PRIMARY KEY NOT NULL
+				);
+				CREATE TABLE IF NOT EXISTS hidden_galleries (
+					key TEXT PRIMARY KEY NOT NULL
+				);
 				CREATE TABLE IF NOT EXISTS shares (
 					id       TEXT PRIMARY KEY NOT NULL,
 					name     TEXT NOT NULL,
@@ -145,4 +151,59 @@ export async function putShareRow(row: ShareRow): Promise<void> {
 export async function deleteShareRow(id: string): Promise<void> {
 	const db = await getDb();
 	await db.runAsync("DELETE FROM shares WHERE id = ?", [id]);
+}
+
+/** The galleries the person hid (by their keys, see utils/galleries). Not part of the settings: "Reset settings" leaves them alone. */
+export async function getHiddenGalleries(): Promise<string[]> {
+	try {
+		const db = await getDb();
+		const rows = await db.getAllAsync<{ key: string }>(
+			"SELECT key FROM hidden_galleries",
+		);
+		return rows.map((r) => r.key);
+	} catch {
+		return []; /* no database: nothing is hidden */
+	}
+}
+
+export async function setGalleryHidden(
+	key: string,
+	hidden: boolean,
+): Promise<void> {
+	const db = await getDb();
+	if (hidden) {
+		await db.runAsync(
+			"INSERT OR IGNORE INTO hidden_galleries (key) VALUES (?)",
+			[key],
+		);
+	} else {
+		await db.runAsync("DELETE FROM hidden_galleries WHERE key = ?", [key]);
+	}
+}
+
+/** The folders of network shares added to the Gallery (remote:// addresses). Not part of the settings: "Reset settings" leaves them alone. */
+export async function getGallerySources(): Promise<string[]> {
+	try {
+		const db = await getDb();
+		const rows = await db.getAllAsync<{ uri: string }>(
+			"SELECT uri FROM gallery_sources ORDER BY rowid",
+		);
+		return rows.map((r) => r.uri);
+	} catch {
+		return []; /* no database: no folders */
+	}
+}
+
+/** Saves the whole list (it is short). */
+export async function saveGallerySources(
+	uris: readonly string[],
+): Promise<void> {
+	const db = await getDb();
+	await db.runAsync("DELETE FROM gallery_sources");
+	for (const uri of uris) {
+		await db.runAsync(
+			"INSERT OR IGNORE INTO gallery_sources (uri) VALUES (?)",
+			[uri],
+		);
+	}
 }

@@ -114,6 +114,34 @@ export const gl: Messages = {
 	"share.unavailable":
 		"Os recursos de rede non están dispoñibles nesta versión da app.",
 
+	// gallery
+	"tab.gallery": "Galería",
+	"gallery.camera": "Cámara",
+	"gallery.count": "{n} elementos",
+	"gallery.hide": "Ocultar esta galería",
+	"gallery.unhide": "Volver amosar esta galería",
+	"gallery.showHidden": "Amosar as galerías ocultas",
+	"gallery.hideHidden": "Deixar de amosar as galerías ocultas",
+	"gallery.empty": "Non se atoparon fotos nin vídeos.",
+	"gallery.allHidden":
+		"Todas as galerías están ocultas. Toca o botón do ollo para amosalas.",
+	"gallery.unavailable":
+		"A galería non está dispoñible nesta versión da app.",
+	"gallery.error": "Non se puideron ler as túas fotos e vídeos.",
+	"gallery.byDay": "Días",
+	"gallery.byMonth": "Meses",
+	"gallery.byYear": "Anos",
+	"gallery.videoError": "Este vídeo non se pode reproducir.",
+	"gallery.close": "Pechar",
+	"gallery.addFolder": "Engadir este cartafol á Galería",
+	"gallery.removeFolder": "Quitar este cartafol da Galería",
+	"gallery.added":
+		"Engadido á Galería. As fotos e vídeos deste cartafol e dos seus subcartafoles aparecerán na pestana Galería.",
+	"gallery.included": "Este cartafol xa forma parte da Galería.",
+	"gallery.removeSource": "Quitar «{name}» da Galería",
+	"gallery.loadError":
+		"Non se puido obter este ficheiro do recurso compartido.",
+
 	// sd card
 	"sd.title": "Permitir o acceso á tarxeta SD",
 	"sd.body":
