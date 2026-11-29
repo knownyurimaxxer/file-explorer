@@ -178,15 +178,7 @@ export default function GalleryDetail({
 					}
 				/>
 			) : (
-				<View
-					style={[
-						s.top,
-						{
-							paddingLeft: insets.left + 12,
-							paddingRight: insets.right + 12,
-						},
-					]}
-				>
+				<View style={s.top}>
 					<Pressable
 						accessibilityRole="button"
 						accessibilityLabel={t("gallery.close")}
@@ -263,14 +255,18 @@ const makeStyles = (t: Theme) =>
 	StyleSheet.create({
 		root: { flex: 1 },
 		center: { flex: 1, alignItems: "center", justifyContent: "center" },
+		// Same row as the Gallery list's header (and the Storage tab's).
 		top: {
 			flexDirection: "row",
 			alignItems: "center",
 			gap: 12,
-			paddingTop: 10,
-			paddingBottom: 8,
+			paddingHorizontal: 14,
+			paddingTop: 8,
+			paddingBottom: 4,
+			minHeight: 52,
 		},
-		back: { padding: 4 },
+		// the negative margin puts the arrow itself 14 from the edge (not its 4 of padding)
+		back: { padding: 4, marginLeft: -4 },
 		titles: { flex: 1 },
 		title: {
 			color: readableOn(t.background),

@@ -50,6 +50,8 @@ type Props = {
 	places: Place[];
 	/** The folders of shares that are part of the Gallery. */
 	gallerySources: GallerySources;
+	/** The settings button, in the same place as on the other tabs. */
+	onOpenSettings: () => void;
 	/** Back from the list of galleries: go to the Files tab. */
 	onExit: () => void;
 };
@@ -61,6 +63,7 @@ export default function GalleryScreen({
 	active,
 	places,
 	gallerySources,
+	onOpenSettings,
 	onExit,
 }: Props) {
 	const theme = useTheme();
@@ -259,45 +262,55 @@ export default function GalleryScreen({
 	return (
 		<View style={s.root}>
 			{!open && (
-				<View
-					style={[
-						s.top,
-						{
-							paddingLeft: insets.left + PAD,
-							paddingRight: insets.right + PAD,
-						},
-					]}
-				>
-					<View style={s.titles}>
-						<Text style={s.title} numberOfLines={1}>
-							{t("tab.gallery")}
-						</Text>
-					</View>
-					{remote.scanning && (
-						<ActivityIndicator size="small" color={theme.accent} />
-					)}
-					{(hidden.size > 0 || showHidden) && (
+				<View style={s.top}>
+					<Text style={s.title}>{t("tab.gallery")}</Text>
+					<View style={s.right}>
+						{remote.scanning && (
+							<ActivityIndicator
+								size="small"
+								color={theme.accent}
+							/>
+						)}
+						{(hidden.size > 0 || showHidden) && (
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={
+									showHidden
+										? t("gallery.hideHidden")
+										: t("gallery.showHidden")
+								}
+								hitSlop={8}
+								onPress={() => {
+									feedback("action");
+									setShowHidden((v) => !v);
+								}}
+								style={s.icon}
+							>
+								<Ionicons
+									name={
+										showHidden ? "eye" : "eye-off-outline"
+									}
+									size={24}
+									color={readableOn(theme.background)}
+								/>
+							</Pressable>
+						)}
 						<Pressable
 							accessibilityRole="button"
-							accessibilityLabel={
-								showHidden
-									? t("gallery.hideHidden")
-									: t("gallery.showHidden")
-							}
-							hitSlop={10}
 							onPress={() => {
-								feedback("action");
-								setShowHidden((v) => !v);
+								feedback("settings");
+								onOpenSettings();
 							}}
-							style={s.back}
+							hitSlop={8}
+							style={s.gear}
 						>
 							<Ionicons
-								name={showHidden ? "eye" : "eye-off-outline"}
+								name="settings-outline"
 								size={24}
 								color={readableOn(theme.background)}
 							/>
 						</Pressable>
-					)}
+					</View>
 				</View>
 			)}
 
@@ -418,25 +431,26 @@ export default function GalleryScreen({
 const makeStyles = (t: Theme) =>
 	StyleSheet.create({
 		root: { flex: 1, backgroundColor: t.background },
+		// The same header as the Storage tab (and the same row height as the Files tab's search box),
+		// so the title and the settings icon sit where they do on the other tabs.
 		top: {
 			flexDirection: "row",
 			alignItems: "center",
-			gap: 12,
-			paddingTop: 10,
-			paddingBottom: 8,
+			justifyContent: "space-between",
+			paddingHorizontal: 14,
+			paddingTop: 8,
+			paddingBottom: 4,
+			minHeight: 52,
 		},
-		back: { padding: 4 },
-		titles: { flex: 1 },
 		title: {
 			color: readableOn(t.background),
 			fontSize: 22,
 			fontWeight: "800",
 		},
-		subtitle: {
-			color: readableOn(t.background),
-			opacity: 0.6,
-			fontSize: 13,
-		},
+		right: { flexDirection: "row", alignItems: "center", gap: 8 },
+		icon: { padding: 4 },
+		// the negative margin pulls the icon itself to 15 from the edge (not its 4 of padding)
+		gear: { padding: 4, marginRight: -4 },
 		dim: { opacity: 0.5 },
 		badge: {
 			position: "absolute",
