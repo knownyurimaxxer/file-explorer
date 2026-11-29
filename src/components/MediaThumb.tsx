@@ -1,19 +1,38 @@
 import { Ionicons } from "@expo/vector-icons";
 import { memo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "../theme/ThemeContext";
 import type { MediaItem } from "../utils/galleries";
 import { formatDuration } from "../utils/timeline";
 import MediaImage from "./MediaImage";
 
-type Props = { item: MediaItem; size: number; onPress: () => void };
+type Props = {
+	item: MediaItem;
+	size: number;
+	/** Items are being selected: every square shows a tick circle. */
+	selecting?: boolean;
+	selected?: boolean;
+	onPress: () => void;
+	onLongPress?: () => void;
+};
 
 /** One square of the grid: the picture, and for a video a play mark with its length. */
-function MediaThumb({ item, size, onPress }: Props) {
+function MediaThumb({
+	item,
+	size,
+	selecting = false,
+	selected = false,
+	onPress,
+	onLongPress,
+}: Props) {
+	const theme = useTheme();
 	return (
 		<Pressable
 			accessibilityRole="imagebutton"
 			accessibilityLabel={item.name}
+			accessibilityState={{ selected }}
 			onPress={onPress}
+			onLongPress={onLongPress}
 			style={{ width: size, height: size }}
 		>
 			<MediaImage
@@ -29,6 +48,16 @@ function MediaThumb({ item, size, onPress }: Props) {
 					<Text style={styles.badgeText}>
 						{formatDuration(item.duration)}
 					</Text>
+				</View>
+			)}
+			{selected && <View style={styles.dim} pointerEvents="none" />}
+			{selecting && (
+				<View style={styles.tick} pointerEvents="none">
+					<Ionicons
+						name={selected ? "checkmark-circle" : "ellipse-outline"}
+						size={24}
+						color={selected ? theme.accent : "#ffffffcc"}
+					/>
 				</View>
 			)}
 		</Pressable>
@@ -51,4 +80,12 @@ const styles = StyleSheet.create({
 		backgroundColor: "rgba(0,0,0,0.6)",
 	},
 	badgeText: { color: "#fff", fontSize: 11, fontWeight: "600" },
+	dim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.35)" },
+	tick: {
+		position: "absolute",
+		top: 4,
+		left: 4,
+		borderRadius: 12,
+		backgroundColor: "rgba(0,0,0,0.25)",
+	},
 });

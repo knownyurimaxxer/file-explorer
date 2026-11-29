@@ -3,12 +3,15 @@ package expo.modules.mediaindex
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
+import android.media.MediaScannerConnection
 import android.provider.MediaStore
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -85,6 +88,31 @@ class MediaIndexModule : Module() {
 
     // A small picture of a video's first moments, saved in the cache. Returns its path.
     AsyncFunction("videoThumbnail") { path: String, size: Int -> videoThumbnail(path, size) }
+
+    // Files were deleted: take them out of the media index, so the Gallery stops listing them.
+    AsyncFunction("forget") { paths: List<String> ->
+      forget(paths)
+      Unit
+    }
+  }
+
+  private fun forget(paths: List<String>) {
+    if (paths.isEmpty()) return
+    val gone = paths.filter { !File(it).exists() }
+    // Only rows of files that are really gone: removing the row of a file that still exists would delete it.
+    for (path in gone) {
+      runCatching {
+        context.contentResolver.delete(
+          MediaStore.Files.getContentUri("external"),
+          "${MediaStore.MediaColumns.DATA} = ?",
+          arrayOf(path)
+        )
+      }
+    }
+    // Also let the scanner look at each path (it drops what is gone and refreshes what is not).
+    val done = CountDownLatch(paths.size)
+    MediaScannerConnection.scanFile(context, paths.toTypedArray(), null) { _, _ -> done.countDown() }
+    done.await(5, TimeUnit.SECONDS)
   }
 
   /** Calls `each` for every row of the images or the videos table that matches. `date` is milliseconds; `duration` is 0 for images. */

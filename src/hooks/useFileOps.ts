@@ -36,8 +36,8 @@ const PROGRESS_MS = 120;
 type Options = {
 	/** The folder the Files tab is showing: where "paste" puts things. */
 	currentUri: string;
-	/** Called when something on the phone has changed (the list needs reading again). */
-	onChanged: () => void;
+	/** Called when something on the phone has changed (the list needs reading again). After a copy, move or delete it gets how the work went. */
+	onChanged: (result?: OpResult) => void;
 };
 
 /** Copy, move and delete from the Files tab: the clipboard, the questions asked, and the work. */
@@ -152,7 +152,7 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 						? "error"
 						: "action",
 				);
-				onChanged();
+				onChanged(result);
 			} finally {
 				busyRef.current = false;
 			}

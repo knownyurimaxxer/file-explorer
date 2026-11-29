@@ -22,6 +22,7 @@ type MediaIndex = {
 	folders(): Promise<NativeFolder[]>;
 	media(dirs: string[]): Promise<NativeMedia[]>;
 	videoThumbnail(path: string, size: number): Promise<string>;
+	forget(paths: string[]): Promise<void>;
 };
 
 const nativeModule = requireOptionalNativeModule<MediaIndex>("MediaIndex");
@@ -81,4 +82,17 @@ export function videoThumbnail(path: string): Promise<string | null> {
 	});
 	thumbs.set(path, made);
 	return made;
+}
+
+/**
+ * Tells Android's media index that these files were deleted, so they stop
+ * showing in the Gallery. Waits until it has looked at them (a few seconds at most).
+ */
+export async function forgetMedia(paths: string[]): Promise<void> {
+	if (!nativeModule || paths.length === 0) return;
+	try {
+		await nativeModule.forget(paths);
+	} catch {
+		/* the index catches up by itself later */
+	}
 }

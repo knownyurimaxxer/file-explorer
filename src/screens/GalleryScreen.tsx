@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Alert,
@@ -16,6 +16,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import GalleryDetail from "../components/GalleryDetail";
 import MediaImage from "../components/MediaImage";
 import MediaViewer from "../components/MediaViewer";
+import OperationModal from "../components/OperationModal";
+import { INTERNAL_ROOT } from "../constants";
+import { useFileOps } from "../hooks/useFileOps";
 import type { GallerySources } from "../hooks/useGallerySources";
 import {
 	useHiddenGalleries,
@@ -24,7 +27,8 @@ import {
 } from "../hooks/useGallery";
 import { useI18n } from "../i18n/I18nContext";
 import { needsAllFilesAccess, openAllFilesAccessSettings } from "../storage/fs";
-import { mediaAvailable } from "../storage/media";
+import { forgetMedia, mediaAvailable } from "../storage/media";
+import type { OpItem, OpResult } from "../storage/operations";
 import { useTheme } from "../theme/ThemeContext";
 import type { Place, Theme } from "../types";
 import { feedback } from "../utils/feedback";
@@ -37,6 +41,7 @@ import {
 import { sourceOf } from "../utils/gallerySources";
 import { baseName } from "../utils/paths";
 import { isRemoteUri, parseRemoteUri } from "../utils/remote";
+import { fsPath } from "../utils/volumes";
 
 type Props = {
 	/** The Gallery tab is the one showing. */
@@ -114,16 +119,73 @@ export default function GalleryScreen({
 	const nameOf = (g: Gallery) =>
 		g.kind === "camera" ? t("gallery.camera") : g.name;
 
-	// Back: out of a gallery, then out of the tab. (Inside the viewer, the viewer's own window handles it.)
+	// Back: out of a gallery, then out of the tab. (Inside the viewer, the viewer's own window handles it;
+	// while pictures are selected, the gallery's own handler, registered after this one, runs first.)
+	const exitRef = useRef(onExit);
+	exitRef.current = onExit;
 	useEffect(() => {
 		if (!active) return;
 		const sub = BackHandler.addEventListener("hardwareBackPress", () => {
 			if (openKey) setOpenKey(null);
-			else onExit();
+			else exitRef.current();
 			return true;
 		});
 		return () => sub.remove();
-	}, [active, openKey, onExit]);
+	}, [active, openKey]);
+
+	// Deleting. The questions and the progress are the Files tab's (useFileOps).
+	// `pending` is what the running delete is about, for when it ends.
+	const pending = useRef<{ items: OpItem[]; fromViewer: boolean }>({
+		items: [],
+		fromViewer: false,
+	});
+	const [detailReload, setDetailReload] = useState(0);
+	const localRefresh = local.refresh;
+	const onChanged = useCallback(
+		(result?: OpResult) => {
+			const { items, fromViewer } = pending.current;
+			pending.current = { items: [], fromViewer: false };
+			if (items.length === 0) return;
+			// One picture deleted from the viewer: show the next one (or close the viewer if that was the last).
+			if (
+				fromViewer &&
+				result?.done === 1 &&
+				result.failures.length === 0
+			) {
+				const gone = items[0].uri;
+				setViewer((v) => {
+					if (!v) return v;
+					const left = v.items.filter((m) => m.uri !== gone);
+					return left.length > 0 ? { ...v, items: left } : null;
+				});
+			}
+			// Android's media index has to hear about files that are gone; then everything is read again.
+			const paths = items
+				.filter((i) => !isRemoteUri(i.uri))
+				.map((i) => fsPath(i.uri));
+			const onShares = items.some((i) => isRemoteUri(i.uri));
+			void (async () => {
+				await forgetMedia(paths);
+				localRefresh();
+				setDetailReload((n) => n + 1);
+				if (onShares) setRefreshes((n) => n + 1);
+			})();
+		},
+		[localRefresh],
+	);
+	const ops = useFileOps({ currentUri: INTERNAL_ROOT, onChanged });
+
+	/** Asks first (the standard question), then deletes. `onConfirmed` runs right before the work starts. */
+	const deleteItems = (
+		items: OpItem[],
+		fromViewer: boolean,
+		onConfirmed?: () => void,
+	) => {
+		ops.remove(items, () => {
+			pending.current = { items, fromViewer };
+			onConfirmed?.();
+		});
+	};
 
 	/** What to call a folder added to the Gallery: its own name, or the share's when it is the share's top. */
 	const sourceName = (source: string): string => {
@@ -196,76 +258,62 @@ export default function GalleryScreen({
 
 	return (
 		<View style={s.root}>
-			<View
-				style={[
-					s.top,
-					{
-						paddingLeft: insets.left + PAD,
-						paddingRight: insets.right + PAD,
-					},
-				]}
-			>
-				{open && (
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={t("gallery.close")}
-						hitSlop={10}
-						onPress={() => {
-							feedback("up");
-							setOpenKey(null);
-						}}
-						style={s.back}
-					>
-						<Ionicons
-							name="arrow-back"
-							size={24}
-							color={readableOn(theme.background)}
-						/>
-					</Pressable>
-				)}
-				<View style={s.titles}>
-					<Text style={s.title} numberOfLines={1}>
-						{open ? nameOf(open) : t("tab.gallery")}
-					</Text>
-					{open && (
-						<Text style={s.subtitle}>
-							{t("gallery.count", {
-								n: formatCount(open.count, locale),
-							})}
+			{!open && (
+				<View
+					style={[
+						s.top,
+						{
+							paddingLeft: insets.left + PAD,
+							paddingRight: insets.right + PAD,
+						},
+					]}
+				>
+					<View style={s.titles}>
+						<Text style={s.title} numberOfLines={1}>
+							{t("tab.gallery")}
 						</Text>
+					</View>
+					{remote.scanning && (
+						<ActivityIndicator size="small" color={theme.accent} />
+					)}
+					{(hidden.size > 0 || showHidden) && (
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel={
+								showHidden
+									? t("gallery.hideHidden")
+									: t("gallery.showHidden")
+							}
+							hitSlop={10}
+							onPress={() => {
+								feedback("action");
+								setShowHidden((v) => !v);
+							}}
+							style={s.back}
+						>
+							<Ionicons
+								name={showHidden ? "eye" : "eye-off-outline"}
+								size={24}
+								color={readableOn(theme.background)}
+							/>
+						</Pressable>
 					)}
 				</View>
-				{remote.scanning && (
-					<ActivityIndicator size="small" color={theme.accent} />
-				)}
-				{!open && (hidden.size > 0 || showHidden) && (
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={
-							showHidden
-								? t("gallery.hideHidden")
-								: t("gallery.showHidden")
-						}
-						hitSlop={10}
-						onPress={() => {
-							feedback("action");
-							setShowHidden((v) => !v);
-						}}
-						style={s.back}
-					>
-						<Ionicons
-							name={showHidden ? "eye" : "eye-off-outline"}
-							size={24}
-							color={readableOn(theme.background)}
-						/>
-					</Pressable>
-				)}
-			</View>
+			)}
 
 			{open ? (
 				<GalleryDetail
 					gallery={open}
+					title={nameOf(open)}
+					subtitle={t("gallery.count", {
+						n: formatCount(open.count, locale),
+					})}
+					onBack={() => setOpenKey(null)}
+					reloadKey={detailReload}
 					onOpen={(items, index) => setViewer({ items, index })}
+					onDelete={(items, onConfirmed) =>
+						deleteItems(items, false, onConfirmed)
+					}
 				/>
 			) : (
 				<FlatList
@@ -343,8 +391,26 @@ export default function GalleryScreen({
 					items={viewer.items}
 					startIndex={viewer.index}
 					onClose={() => setViewer(null)}
+					onDelete={(item) =>
+						deleteItems(
+							[
+								{
+									uri: item.uri,
+									name: item.name,
+									isDirectory: false,
+								},
+							],
+							true,
+						)
+					}
 				/>
 			)}
+
+			<OperationModal
+				run={ops.run}
+				onStop={ops.stop}
+				onClose={ops.closeRun}
+			/>
 		</View>
 	);
 }

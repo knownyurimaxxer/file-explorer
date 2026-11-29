@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
+	BackHandler,
 	FlatList,
 	Pressable,
 	StyleSheet,
@@ -10,7 +12,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGalleryMedia } from "../hooks/useGallery";
+import { useSelection } from "../hooks/useSelection";
 import { useI18n } from "../i18n/I18nContext";
+import type { OpItem } from "../storage/operations";
 import { useTheme } from "../theme/ThemeContext";
 import type { Theme } from "../types";
 import { feedback } from "../utils/feedback";
@@ -21,12 +25,22 @@ import {
 	type Granularity,
 	type TimelineRow,
 } from "../utils/timeline";
+import { SelectionActions } from "./ActionBars";
 import MediaThumb from "./MediaThumb";
+import SelectionHeader from "./SelectionHeader";
 
 type Props = {
 	gallery: Gallery;
+	/** The gallery's name, and the line under it. */
+	title: string;
+	subtitle: string;
+	onBack: () => void;
+	/** Changes when something was deleted, so the list is read again. */
+	reloadKey: number;
 	/** The person tapped item number `index` of `items` (the whole gallery, newest first). */
 	onOpen: (items: readonly MediaItem[], index: number) => void;
+	/** Delete these (the caller asks first); `onConfirmed` runs right before the work starts. */
+	onDelete: (items: OpItem[], onConfirmed: () => void) => void;
 };
 
 const GAP = 2;
@@ -39,19 +53,46 @@ const GRANULARITIES: {
 	{ id: "year", label: "gallery.byYear" },
 ];
 
-/** Inside a gallery: everything it holds, grouped by the day, the month or the year. */
-export default function GalleryDetail({ gallery, onOpen }: Props) {
+const asOpItem = (m: MediaItem): OpItem => ({
+	uri: m.uri,
+	name: m.name,
+	isDirectory: false,
+});
+
+/** Inside a gallery: everything it holds, grouped by the day, the month or the year. Holding a picture selects, to delete several at once. */
+export default function GalleryDetail({
+	gallery,
+	title: galleryName,
+	subtitle,
+	onBack,
+	reloadKey,
+	onOpen,
+	onDelete,
+}: Props) {
 	const theme = useTheme();
 	const { t, locale } = useI18n();
 	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();
 	const s = useMemo(() => makeStyles(theme), [theme]);
+	const onBg = readableOn(theme.background);
 	const [granularity, setGranularity] = useState<Granularity>("day");
+	const selection = useSelection();
+	const { selecting, clear: clearSelection, toggle } = selection;
 
 	const { items, loaded } = useGalleryMedia(
 		gallery.dirs,
-		`${gallery.count}:${gallery.newest}`,
+		`${gallery.count}:${gallery.newest}:${reloadKey}`,
 	);
+
+	// The back button ends the selection first.
+	useEffect(() => {
+		if (!selecting) return;
+		const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+			clearSelection();
+			return true;
+		});
+		return () => sub.remove();
+	}, [selecting, clearSelection]);
 
 	const usable = width - insets.left - insets.right;
 	const columns = Math.max(3, Math.floor(usable / 118));
@@ -62,7 +103,7 @@ export default function GalleryDetail({ gallery, onOpen }: Props) {
 		[items, granularity, columns],
 	);
 
-	const title = (ms: number): string => {
+	const dateTitle = (ms: number): string => {
 		const options: Intl.DateTimeFormatOptions =
 			granularity === "day"
 				? {
@@ -81,11 +122,14 @@ export default function GalleryDetail({ gallery, onOpen }: Props) {
 		}
 	};
 
+	const allSelected =
+		items.length > 0 && items.every((m) => selection.items.has(m.uri));
+
 	const renderRow = ({ item: row }: { item: TimelineRow }) => {
 		if (row.type === "header") {
 			return (
 				<View style={[s.header, { paddingLeft: insets.left + 12 }]}>
-					<Text style={s.headerTitle}>{title(row.ms)}</Text>
+					<Text style={s.headerTitle}>{dateTitle(row.ms)}</Text>
 					<Text style={s.headerCount}>{row.count}</Text>
 				</View>
 			);
@@ -99,9 +143,20 @@ export default function GalleryDetail({ gallery, onOpen }: Props) {
 							key={media.path}
 							item={media}
 							size={size}
+							selecting={selecting}
+							selected={selection.items.has(media.uri)}
 							onPress={() => {
-								feedback("file");
-								onOpen(items, row.first + k);
+								if (selecting) {
+									feedback("action");
+									toggle(asOpItem(media));
+								} else {
+									feedback("file");
+									onOpen(items, row.first + k);
+								}
+							}}
+							onLongPress={() => {
+								feedback("action");
+								toggle(asOpItem(media));
 							}}
 						/>
 					))}
@@ -111,6 +166,48 @@ export default function GalleryDetail({ gallery, onOpen }: Props) {
 
 	return (
 		<View style={s.root}>
+			{selecting ? (
+				<SelectionHeader
+					count={selection.count}
+					allSelected={allSelected}
+					onCancel={clearSelection}
+					onToggleAll={() =>
+						allSelected
+							? clearSelection()
+							: selection.setAll(items.map(asOpItem))
+					}
+				/>
+			) : (
+				<View
+					style={[
+						s.top,
+						{
+							paddingLeft: insets.left + 12,
+							paddingRight: insets.right + 12,
+						},
+					]}
+				>
+					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel={t("gallery.close")}
+						hitSlop={10}
+						onPress={() => {
+							feedback("up");
+							onBack();
+						}}
+						style={s.back}
+					>
+						<Ionicons name="arrow-back" size={24} color={onBg} />
+					</Pressable>
+					<View style={s.titles}>
+						<Text style={s.title} numberOfLines={1}>
+							{galleryName}
+						</Text>
+						<Text style={s.subtitle}>{subtitle}</Text>
+					</View>
+				</View>
+			)}
+
 			<View style={s.segments}>
 				{GRANULARITIES.map((g) => (
 					<Pressable
@@ -140,6 +237,7 @@ export default function GalleryDetail({ gallery, onOpen }: Props) {
 			) : (
 				<FlatList
 					data={rows}
+					extraData={selection.items}
 					keyExtractor={(r) => r.key}
 					renderItem={renderRow}
 					stickyHeaderIndices={headers}
@@ -147,6 +245,14 @@ export default function GalleryDetail({ gallery, onOpen }: Props) {
 					windowSize={9}
 					removeClippedSubviews
 					contentContainerStyle={{ paddingBottom: 16 }}
+				/>
+			)}
+
+			{selecting && (
+				<SelectionActions
+					onDelete={() =>
+						onDelete([...selection.items.values()], clearSelection)
+					}
 				/>
 			)}
 		</View>
@@ -157,6 +263,25 @@ const makeStyles = (t: Theme) =>
 	StyleSheet.create({
 		root: { flex: 1 },
 		center: { flex: 1, alignItems: "center", justifyContent: "center" },
+		top: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 12,
+			paddingTop: 10,
+			paddingBottom: 8,
+		},
+		back: { padding: 4 },
+		titles: { flex: 1 },
+		title: {
+			color: readableOn(t.background),
+			fontSize: 22,
+			fontWeight: "800",
+		},
+		subtitle: {
+			color: readableOn(t.background),
+			opacity: 0.6,
+			fontSize: 13,
+		},
 		segments: {
 			flexDirection: "row",
 			gap: 8,

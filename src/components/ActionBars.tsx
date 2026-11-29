@@ -12,12 +12,12 @@ import type { IconName } from "./fileIcons";
 const DANGER = "#D64545";
 
 type SelectionProps = {
-	onCopy: () => void;
-	onMove: () => void;
+	onCopy?: () => void;
+	onMove?: () => void;
 	onDelete: () => void;
 };
 
-/** Copy, Move and Delete for what is selected. */
+/** Copy, Move and Delete for what is selected (only the ones given). */
 export function SelectionActions({ onCopy, onMove, onDelete }: SelectionProps) {
 	const theme = useTheme();
 	const { t } = useI18n();
@@ -53,8 +53,8 @@ export function SelectionActions({ onCopy, onMove, onDelete }: SelectionProps) {
 				},
 			]}
 		>
-			{button("copy-outline", t("action.copy"), onCopy)}
-			{button("cut-outline", t("action.move"), onMove)}
+			{onCopy && button("copy-outline", t("action.copy"), onCopy)}
+			{onMove && button("cut-outline", t("action.move"), onMove)}
 			{button("trash-outline", t("action.delete"), onDelete, DANGER)}
 		</View>
 	);
@@ -92,7 +92,9 @@ export function PasteBar({ mode, count, onPaste, onCancel }: PasteProps) {
 				color={theme.text}
 			/>
 			<Text style={s.pasteLabel} numberOfLines={1}>
-				{mode === "copy" ? t("clip.copy", { n }) : t("clip.move", { n })}
+				{mode === "copy"
+					? t("clip.copy", { n })
+					: t("clip.move", { n })}
 			</Text>
 			<Pressable
 				accessibilityRole="button"
