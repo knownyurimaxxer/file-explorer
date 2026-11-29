@@ -21,7 +21,8 @@
 			"permissions": [
 				"android.permission.READ_EXTERNAL_STORAGE",
 				"android.permission.WRITE_EXTERNAL_STORAGE",
-				"android.permission.MANAGE_EXTERNAL_STORAGE"
+				"android.permission.MANAGE_EXTERNAL_STORAGE",
+				"android.permission.INTERNET"
 			]
 		},
 		"web": {
@@ -39,7 +40,10 @@
 					"backgroundColor": "#001935",
 					"imageWidth": 288
 				}
-			]
+			],
+			"expo-secure-store",
+			"expo-status-bar",
+			"expo-video"
 		]
 	}
 }

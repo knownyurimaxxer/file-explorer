@@ -25,11 +25,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { PasteBar, SelectionActions } from "../components/ActionBars";
 import Chip from "../components/Chip";
 import FileRow from "../components/FileRow";
+import BusyModal from "../components/BusyModal";
+import NewFolderModal from "../components/NewFolderModal";
 import OperationModal from "../components/OperationModal";
 import SelectionHeader from "../components/SelectionHeader";
+import ShareModal from "../components/ShareModal";
 import SortModal from "../components/SortModal";
 import { useI18n } from "../i18n/I18nContext";
 import { useBrowser } from "../hooks/useBrowser";
+import type { GallerySources } from "../hooks/useGallerySources";
 import { useFileOps } from "../hooks/useFileOps";
 import { useFileSearch } from "../hooks/useFileSearch";
 import { useSelection } from "../hooks/useSelection";
@@ -37,12 +41,17 @@ import {
 	needsAllFilesAccess,
 	openAllFilesAccessSettings,
 	openFile,
+	type OpenResult,
 } from "../storage/fs";
+import { INTERNAL_ROOT } from "../constants";
+import { downloadForOpen } from "../storage/remote/api";
+import { listShares, removeShare } from "../storage/shares";
 import { useTheme } from "../theme/ThemeContext";
-import type { Entry, SearchHit, Theme } from "../types";
+import type { Entry, Place, SearchHit, Theme } from "../types";
 import { feedback } from "../utils/feedback";
 import { formatCount, readableOn } from "../utils/format";
 import { crumbsBelow, isInside, relativePath, sameUri } from "../utils/paths";
+import { isRemoteUri, remoteUri, type Share } from "../utils/remote";
 import type { SortBy } from "../utils/sorting";
 
 type Props = {
@@ -58,6 +67,8 @@ type Props = {
 	accessAsked: boolean;
 	onAccessAsked: () => void;
 	onOpenSettings: () => void;
+	/** The folders of shares that are part of the Gallery. */
+	gallerySources: GallerySources;
 };
 
 const COLUMN_MIN_WIDTH = 360;
@@ -73,6 +84,7 @@ export default function FilesScreen({
 	accessAsked,
 	onAccessAsked,
 	onOpenSettings,
+	gallerySources,
 }: Props) {
 	const theme = useTheme();
 	const { t, locale } = useI18n();
@@ -84,12 +96,21 @@ export default function FilesScreen({
 	const crumbsRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	const [query, setQuery] = useState("");
 	const [sortOpen, setSortOpen] = useState(false);
+	const [newFolderOpen, setNewFolderOpen] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
+	/** The share form: `share` is the one being edited (null = a new one). */
+	const [shareForm, setShareForm] = useState<{ share: Share | null } | null>(
+		null,
+	);
+	/** Name of the file being fetched from a share to be opened. */
+	const [opening, setOpening] = useState<string | null>(null);
 
 	const { uri, root, places, entries, error, canGoUp } = browser;
+	const remoteHere = isRemoteUri(uri);
 	// These two never change, so rows aren't redrawn just because the list state did.
 	const { open: openFolder, up: goUp } = browser;
-	const search = useFileSearch(uri, query, showHidden);
+	// Searching walks folders of the phone; on a share it only filters the folder shown.
+	const search = useFileSearch(uri, remoteHere ? "" : query, showHidden);
 	const searching = search.active;
 	const selection = useSelection();
 	const { clear: clearSelection, toggle: toggleSelected } = selection;
@@ -164,7 +185,25 @@ export default function FilesScreen({
 				return;
 			}
 			feedback("file");
-			const result = await openFile(entry.uri, entry.name);
+			let result: OpenResult;
+			if (isRemoteUri(entry.uri)) {
+				setOpening(entry.name);
+				try {
+					const local = await downloadForOpen(entry.uri, entry.name);
+					result = await openFile(local, entry.name);
+				} catch (e) {
+					result = {
+						status: "error",
+						detail: String(
+							e instanceof Error ? e.message : e,
+						).slice(0, 200),
+					};
+				} finally {
+					setOpening(null);
+				}
+			} else {
+				result = await openFile(entry.uri, entry.name);
+			}
 			if (result.status !== "ok") {
 				feedback("error");
 				Alert.alert(
@@ -193,6 +232,59 @@ export default function FilesScreen({
 		openAllFilesAccessSettings();
 	};
 
+	/** The Gallery button of a folder of a share: adds the folder (and what is below it) to the Gallery, or takes it out. */
+	const onGalleryButton = () => {
+		feedback("action");
+		const result = gallerySources.toggle(uri);
+		if (result === "added") {
+			Alert.alert(t("gallery.addFolder"), t("gallery.added"));
+		} else if (result === "included") {
+			Alert.alert(t("gallery.addFolder"), t("gallery.included"));
+		}
+	};
+	const gallerySourceStatus = remoteHere
+		? gallerySources.status(uri)
+		: "none";
+
+	/** The text of a place's chip: its own name (an SD card's label, a share's name) or the app's generic one. */
+	const placeLabel = (p: Place | undefined): string =>
+		p?.label ?? t(p?.labelKey ?? "place.internal");
+
+	/** Holding a share's chip: change it or remove it. */
+	const onShareMenu = (id: string) => {
+		const share = listShares().find((x) => x.id === id);
+		if (!share) return;
+		feedback("action");
+		Alert.alert(share.name, undefined, [
+			{
+				text: t("share.edit"),
+				onPress: () => setShareForm({ share }),
+			},
+			{
+				text: t("share.remove"),
+				style: "destructive",
+				onPress: () =>
+					Alert.alert(
+						t("share.remove"),
+						t("share.removeBody", { name: share.name }),
+						[
+							{ text: t("common.cancel"), style: "cancel" },
+							{
+								text: t("share.remove"),
+								style: "destructive",
+								onPress: () => {
+									if (isInside(uri, remoteUri(share.id)))
+										browser.open(INTERNAL_ROOT);
+									void removeShare(share.id);
+								},
+							},
+						],
+					),
+			},
+			{ text: t("common.cancel"), style: "cancel" },
+		]);
+	};
+
 	const onRefresh = () => {
 		feedback("refresh");
 		setRefreshing(true);
@@ -200,8 +292,14 @@ export default function FilesScreen({
 		setTimeout(() => setRefreshing(false), 400);
 	};
 
-	const showBanner = needsAllFilesAccess() && (!accessAsked || error);
-	const data: (Entry | SearchHit)[] = searching ? search.results : entries;
+	const showBanner =
+		!remoteHere && needsAllFilesAccess() && (!accessAsked || error);
+	const typed = query.trim().toLowerCase();
+	const shown =
+		remoteHere && typed
+			? entries.filter((e) => e.name.toLowerCase().includes(typed))
+			: entries;
+	const data: (Entry | SearchHit)[] = searching ? search.results : shown;
 	const allSelected =
 		data.length > 0 && data.every((e) => selection.items.has(e.uri));
 
@@ -278,10 +376,12 @@ export default function FilesScreen({
 				{!browser.loaded
 					? t("files.loading")
 					: error
-						? t("files.unreadable")
+						? remoteHere
+							? `${t("files.remoteError")}${browser.errorDetail ? `\n${browser.errorDetail}` : ""}`
+							: t("files.unreadable")
 						: t("files.empty")}
 			</Text>
-			{browser.loaded && needsAllFilesAccess() && (
+			{browser.loaded && !remoteHere && needsAllFilesAccess() && (
 				<>
 					<Text style={s.emptyHint}>{t("files.accessHint")}</Text>
 					<Pressable
@@ -323,50 +423,54 @@ export default function FilesScreen({
 					}
 				/>
 			) : (
-			<View style={s.searchRow}>
-				<View style={s.searchBox}>
-					<Ionicons
-						name="search"
-						size={18}
-						color={theme.text + "88"}
-					/>
-					<TextInput
-						style={s.searchInput}
-						value={query}
-						onChangeText={setQuery}
-						placeholder={t("files.search")}
-						placeholderTextColor={theme.text + "88"}
-						autoCapitalize="none"
-						autoCorrect={false}
-						returnKeyType="search"
-					/>
-					{query !== "" && (
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={t("files.clearSearch")}
-							hitSlop={8}
-							onPress={() => setQuery("")}
-						>
-							<Ionicons
-								name="close-circle"
-								size={18}
-								color={theme.text + "88"}
-							/>
-						</Pressable>
-					)}
+				<View style={s.searchRow}>
+					<View style={s.searchBox}>
+						<Ionicons
+							name="search"
+							size={18}
+							color={theme.text + "88"}
+						/>
+						<TextInput
+							style={s.searchInput}
+							value={query}
+							onChangeText={setQuery}
+							placeholder={t("files.search")}
+							placeholderTextColor={theme.text + "88"}
+							autoCapitalize="none"
+							autoCorrect={false}
+							returnKeyType="search"
+						/>
+						{query !== "" && (
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={t("files.clearSearch")}
+								hitSlop={8}
+								onPress={() => setQuery("")}
+							>
+								<Ionicons
+									name="close-circle"
+									size={18}
+									color={theme.text + "88"}
+								/>
+							</Pressable>
+						)}
+					</View>
+					<Pressable
+						accessibilityRole="button"
+						onPress={() => {
+							feedback("settings");
+							onOpenSettings();
+						}}
+						hitSlop={8}
+						style={s.gear}
+					>
+						<Ionicons
+							name="settings-outline"
+							size={24}
+							color={onBg}
+						/>
+					</Pressable>
 				</View>
-				<Pressable
-					accessibilityRole="button"
-					onPress={() => {
-						feedback("settings");
-						onOpenSettings();
-					}}
-					hitSlop={8}
-					style={s.gear}
-				>
-					<Ionicons name="settings-outline" size={24} color={onBg} />
-				</Pressable>
-			</View>
 			)}
 
 			<ScrollView
@@ -378,14 +482,28 @@ export default function FilesScreen({
 				{places.map((p) => (
 					<Chip
 						key={p.id}
-						label={t(p.labelKey)}
+						label={placeLabel(p)}
 						active={p.id === activePlaceId && sameUri(uri, p.uri)}
 						onPress={() => {
 							feedback("place");
 							browser.open(p.uri);
 						}}
+						onLongPress={
+							p.id.startsWith("share:")
+								? () => onShareMenu(p.id.slice("share:".length))
+								: undefined
+						}
 					/>
 				))}
+				<Chip
+					label="+"
+					accessibilityLabel={t("share.add")}
+					active={false}
+					onPress={() => {
+						feedback("action");
+						setShareForm({ share: null });
+					}}
+				/>
 			</ScrollView>
 
 			<View style={s.pathRow}>
@@ -409,9 +527,9 @@ export default function FilesScreen({
 								crumbs.length === 0 && s.crumbLast,
 							]}
 						>
-							{t(
-								places.find((p) => sameUri(p.uri, root))
-									?.labelKey ?? "place.internal",
+							{placeLabel(
+								places.find((p) => sameUri(p.uri, root)) ??
+									places[0],
 							)}
 						</Text>
 					</Pressable>
@@ -446,6 +564,55 @@ export default function FilesScreen({
 						</View>
 					))}
 				</ScrollView>
+				{remoteHere && (
+					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel={
+							gallerySourceStatus === "source"
+								? t("gallery.removeFolder")
+								: t("gallery.addFolder")
+						}
+						hitSlop={8}
+						onPress={onGalleryButton}
+						style={[
+							s.newFolderBtn,
+							gallerySourceStatus === "inside" && {
+								opacity: 0.5,
+							},
+						]}
+					>
+						<Ionicons
+							name={
+								gallerySourceStatus === "none"
+									? "images-outline"
+									: "images"
+							}
+							size={24}
+							color={onBg}
+						/>
+					</Pressable>
+				)}
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={t("folder.new")}
+					hitSlop={8}
+					onPress={() => {
+						feedback("action");
+						setNewFolderOpen(true);
+					}}
+					style={s.newFolderBtn}
+				>
+					<View>
+						<Ionicons
+							name="folder-outline"
+							size={24}
+							color={onBg}
+						/>
+						<View style={s.newFolderPlus} pointerEvents="none">
+							<Ionicons name="add" size={14} color={onBg} />
+						</View>
+					</View>
+				</Pressable>
 				<Pressable
 					accessibilityRole="button"
 					accessibilityLabel={t("sort.button")}
@@ -502,7 +669,10 @@ export default function FilesScreen({
 						clearSelection();
 					}}
 					onDelete={() =>
-						ops.remove([...selection.items.values()], clearSelection)
+						ops.remove(
+							[...selection.items.values()],
+							clearSelection,
+						)
 					}
 				/>
 			) : ops.clipboard ? (
@@ -522,7 +692,34 @@ export default function FilesScreen({
 				onClose={() => setSortOpen(false)}
 			/>
 
-			<OperationModal run={ops.run} onStop={ops.stop} onClose={ops.closeRun} />
+			<NewFolderModal
+				visible={newFolderOpen}
+				onSubmit={ops.createFolder}
+				onClose={() => setNewFolderOpen(false)}
+			/>
+
+			<ShareModal
+				visible={shareForm !== null}
+				share={shareForm?.share ?? null}
+				onClose={() => setShareForm(null)}
+				onSaved={(saved) => {
+					// A new share opens right away; a changed one reloads if it is the one shown.
+					if (shareForm?.share === null)
+						browser.open(remoteUri(saved.id));
+					else browser.refresh();
+				}}
+			/>
+
+			<BusyModal
+				visible={opening !== null}
+				text={t("files.opening", { name: opening ?? "" })}
+			/>
+
+			<OperationModal
+				run={ops.run}
+				onStop={ops.stop}
+				onClose={ops.closeRun}
+			/>
 		</View>
 	);
 }
@@ -582,6 +779,14 @@ const makeStyles = (t: Theme) =>
 			backgroundColor: t.accent,
 			alignItems: "center",
 			justifyContent: "center",
+		},
+		newFolderBtn: { padding: 4 },
+		// the plus sits inside the folder's body
+		newFolderPlus: {
+			...StyleSheet.absoluteFill,
+			alignItems: "center",
+			justifyContent: "center",
+			top: 2,
 		},
 		// 10 + the icon button's 4 of padding: the icon sits 14 from the edge
 		sortBtn: { padding: 4, marginRight: 10 },

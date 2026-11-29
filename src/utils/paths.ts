@@ -1,13 +1,19 @@
 /**
- * Helpers for the file:// addresses the app moves around. Plain TypeScript
- * (no React, no Expo), so it can be tested on its own.
+ * Helpers for the addresses the app moves around: file:// for the phone's own
+ * storage and remote://<share id>/... for network shares (see utils/remote).
+ * Plain TypeScript (no React, no Expo), so it can be tested on its own.
  */
 
 const SCHEME = "file://";
+const REMOTE = "remote://";
+
+const schemeOf = (uri: string): string =>
+	uri.startsWith(REMOTE) ? REMOTE : SCHEME;
 
 /** The address without trailing slashes ("file:///a/b/" -> "file:///a/b"). */
 export function trimSlash(uri: string): string {
 	const t = uri.replace(/\/+$/, "");
+	if (t.startsWith(REMOTE) && t.length > REMOTE.length) return t;
 	return t.startsWith(SCHEME) && t.length > SCHEME.length ? t : SCHEME + "/";
 }
 
@@ -22,11 +28,13 @@ export function isInside(uri: string, root: string): boolean {
 	return u === r || u.startsWith(r + "/");
 }
 
-/** The folder that holds `uri`. The top of the file system is its own parent. */
+/** The folder that holds `uri`. The top of the file system (or of a share) is its own parent. */
 export function parentUri(uri: string): string {
 	const t = trimSlash(uri);
+	const scheme = schemeOf(t);
 	const i = t.lastIndexOf("/");
-	return i <= SCHEME.length ? SCHEME + "/" : t.slice(0, i);
+	if (i <= scheme.length) return scheme === REMOTE ? t : SCHEME + "/";
+	return t.slice(0, i);
 }
 
 export function safeDecode(text: string): string {

@@ -3,8 +3,10 @@ import { Alert } from "react-native";
 import { useI18n } from "../i18n/I18nContext";
 import { requestLegacyWriteAccess } from "../storage/fs";
 import {
+	createFolder as makeFolder,
 	runOperation,
 	sdVolumesNeeded,
+	type CreateFolderResult,
 	type OpItem,
 	type OpMode,
 	type OpProgress,
@@ -13,6 +15,7 @@ import {
 import { hasSdAccess, pickSdRoot } from "../storage/saf";
 import { feedback } from "../utils/feedback";
 import { formatCount } from "../utils/format";
+import { isRemoteUri } from "../utils/remote";
 
 /** What was copied or cut, waiting to be pasted into a folder. */
 export type Clipboard = { mode: "copy" | "move"; items: OpItem[] };
@@ -23,6 +26,9 @@ export type RunState = {
 	progress: OpProgress;
 	result: OpResult | null;
 };
+
+/** What came of making a folder; "cancelled" means the person backed out of a permission question. */
+export type CreateFolderOutcome = CreateFolderResult | "cancelled";
 
 /** How often the progress on screen is refreshed (a big folder reports every file). */
 const PROGRESS_MS = 120;
@@ -82,7 +88,11 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 			items: OpItem[],
 			destUri: string | null,
 		): Promise<boolean> => {
-			if (!(await requestLegacyWriteAccess())) {
+			// Only touching shares: the phone's storage permissions don't matter.
+			const touchesPhone =
+				items.some((i) => !isRemoteUri(i.uri)) ||
+				(destUri !== null && !isRemoteUri(destUri));
+			if (touchesPhone && !(await requestLegacyWriteAccess())) {
 				await tell(t("op.cantTitle"), t("op.needWrite"));
 				return false;
 			}
@@ -125,7 +135,9 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 						const now = Date.now();
 						if (now - last < PROGRESS_MS) return;
 						last = now;
-						setRun((r) => (r && !r.result ? { ...r, progress } : r));
+						setRun((r) =>
+							r && !r.result ? { ...r, progress } : r,
+						);
 					},
 					() => stopRef.current,
 				);
@@ -136,7 +148,9 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 				});
 				if (mode !== "delete") setClipboard(null);
 				feedback(
-					result.failures.length > 0 || result.stopped ? "error" : "action",
+					result.failures.length > 0 || result.stopped
+						? "error"
+						: "action",
 				);
 				onChanged();
 			} finally {
@@ -157,7 +171,8 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 	const cancelClipboard = useCallback(() => setClipboard(null), []);
 
 	const paste = useCallback(() => {
-		if (clipboard) void execute(clipboard.mode, clipboard.items, currentUri);
+		if (clipboard)
+			void execute(clipboard.mode, clipboard.items, currentUri);
 	}, [clipboard, currentUri, execute]);
 
 	/** Asks first (it can't be undone); `onConfirmed` runs right before the work starts. */
@@ -182,6 +197,25 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 		[execute, locale, t],
 	);
 
+	/** Makes a folder in the folder being shown, after the permission checks. */
+	const createFolder = useCallback(
+		async (name: string): Promise<CreateFolderOutcome> => {
+			if (busyRef.current) return "cancelled";
+			busyRef.current = true;
+			try {
+				if (!(await ensureReady("copy", [], currentUri)))
+					return "cancelled";
+				const result = await makeFolder(currentUri, name);
+				feedback(result === "ok" ? "action" : "error");
+				if (result === "ok") onChanged();
+				return result;
+			} finally {
+				busyRef.current = false;
+			}
+		},
+		[currentUri, ensureReady, onChanged],
+	);
+
 	const stop = useCallback(() => {
 		stopRef.current = true;
 	}, []);
@@ -195,6 +229,7 @@ export function useFileOps({ currentUri, onChanged }: Options) {
 		cancelClipboard,
 		paste,
 		remove,
+		createFolder,
 		stop,
 		closeRun,
 	};

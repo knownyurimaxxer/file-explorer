@@ -72,6 +72,75 @@ export const pt: Messages = {
 	"op.err.sd": "Sem acesso ao cartão SD.",
 	"op.err.other": "Algo correu mal.",
 
+	// new folder
+	"folder.new": "Nova pasta",
+	"folder.namePlaceholder": "Nome da pasta",
+	"folder.create": "Criar",
+	"folder.err.empty": "Escreva um nome para a pasta.",
+	"folder.err.invalid": "Esse nome não é válido. Não pode conter «/».",
+	"folder.err.exists":
+		"Já existe um ficheiro ou uma pasta com esse nome aqui.",
+	"folder.err.failed": "Não foi possível criar a pasta.",
+
+	// network shares
+	"files.remoteError": "Não é possível aceder a esta partilha.",
+	"files.opening": "A abrir {name}…",
+	"share.add": "Adicionar partilha",
+	"share.edit": "Editar partilha",
+	"share.remove": "Remover partilha",
+	"share.removeBody":
+		"«{name}» será removida desta app. Nada é apagado no servidor.",
+	"share.name": "Nome",
+	"share.namePlaceholder": "O meu NAS",
+	"share.protocol": "Tipo",
+	"share.host": "Endereço do servidor",
+	"share.hostPlaceholder": "192.168.1.10 ou nas.local",
+	"share.port": "Porta",
+	"share.shareName": "Pasta partilhada",
+	"share.shareNamePlaceholder": "Nome da partilha no servidor",
+	"share.root": "Pasta inicial (opcional)",
+	"share.user": "Utilizador",
+	"share.userHint": "Deixe vazio para acesso de convidado ou anónimo.",
+	"share.password": "Palavra-passe",
+	"share.test": "Testar ligação",
+	"share.testing": "A testar…",
+	"share.testOk": "Ligado.",
+	"share.testFail": "Não foi possível ligar. {detail}",
+	"share.save": "Guardar",
+	"share.err.name": "Dê um nome à partilha.",
+	"share.err.host": "Escreva o endereço do servidor.",
+	"share.err.port": "A porta deve ser um número de 1 a 65535.",
+	"share.err.share": "Escreva o nome da pasta partilhada.",
+	"share.err.save": "Não foi possível guardar a partilha.",
+	"share.unavailable":
+		"As partilhas de rede não estão disponíveis nesta versão da app.",
+
+	// gallery
+	"tab.gallery": "Galeria",
+	"gallery.camera": "Câmara",
+	"gallery.count": "{n} itens",
+	"gallery.hide": "Ocultar esta galeria",
+	"gallery.unhide": "Mostrar esta galeria novamente",
+	"gallery.showHidden": "Mostrar galerias ocultas",
+	"gallery.hideHidden": "Deixar de mostrar galerias ocultas",
+	"gallery.empty": "Não foram encontradas fotografias nem vídeos.",
+	"gallery.allHidden":
+		"Todas as galerias estão ocultas. Toque no botão do olho para as mostrar.",
+	"gallery.unavailable": "A galeria não está disponível nesta versão da app.",
+	"gallery.error": "Não foi possível ler as suas fotografias e vídeos.",
+	"gallery.byDay": "Dias",
+	"gallery.byMonth": "Meses",
+	"gallery.byYear": "Anos",
+	"gallery.videoError": "Não é possível reproduzir este vídeo.",
+	"gallery.close": "Fechar",
+	"gallery.addFolder": "Adicionar esta pasta à Galeria",
+	"gallery.removeFolder": "Remover esta pasta da Galeria",
+	"gallery.added":
+		"Adicionada à Galeria. As fotografias e vídeos desta pasta e das suas subpastas aparecerão no separador Galeria.",
+	"gallery.included": "Esta pasta já faz parte da Galeria.",
+	"gallery.removeSource": "Remover «{name}» da Galeria",
+	"gallery.loadError": "Não foi possível obter este ficheiro da partilha.",
+
 	// sd card
 	"sd.title": "Permitir o acesso ao cartão SD",
 	"sd.body":
@@ -142,7 +211,8 @@ export const pt: Messages = {
 	"settings.languageSystem": "Predefinição do sistema",
 	"settings.files": "Ficheiros",
 	"settings.showHidden": "Mostrar ficheiros ocultos",
-	"settings.showHiddenHint": "Ficheiros e pastas cujo nome começa com um ponto.",
+	"settings.showHiddenHint":
+		"Ficheiros e pastas cujo nome começa com um ponto.",
 	"settings.haptics": "Vibração",
 	"settings.hapticsToggle": "Resposta háptica",
 	"settings.hapticsHint": "Vibrações curtas ao tocar em botões.",

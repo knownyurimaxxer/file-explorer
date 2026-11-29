@@ -75,6 +75,77 @@ export const en = {
 	"op.err.sd": "No access to the SD card.",
 	"op.err.other": "Something went wrong.",
 
+	// new folder
+	"folder.new": "New folder",
+	"folder.namePlaceholder": "Folder name",
+	"folder.create": "Create",
+	"folder.err.empty": "Type a name for the folder.",
+	"folder.err.invalid":
+		"That isn't a valid folder name. It can't contain “/”.",
+	"folder.err.exists":
+		"There is already a file or folder with that name here.",
+	"folder.err.failed": "Couldn't create the folder.",
+
+	// network shares
+	"files.remoteError": "Can't reach this share.",
+	"files.opening": "Opening {name}…",
+	"share.add": "Add share",
+	"share.edit": "Edit share",
+	"share.remove": "Remove share",
+	"share.removeBody":
+		"“{name}” will be removed from this app. Nothing on the server is deleted.",
+	"share.name": "Name",
+	"share.namePlaceholder": "My NAS",
+	"share.protocol": "Type",
+	"share.host": "Server address",
+	"share.hostPlaceholder": "192.168.1.10 or nas.local",
+	"share.port": "Port",
+	"share.shareName": "Shared folder",
+	"share.shareNamePlaceholder": "Name of the share on the server",
+	"share.root": "Start in folder (optional)",
+	"share.user": "Username",
+	"share.userHint": "Leave empty for guest or anonymous access.",
+	"share.password": "Password",
+	"share.test": "Test connection",
+	"share.testing": "Testing…",
+	"share.testOk": "Connected.",
+	"share.testFail": "Couldn't connect. {detail}",
+	"share.save": "Save",
+	"share.err.name": "Give the share a name.",
+	"share.err.host": "Enter the server address.",
+	"share.err.port": "The port must be a number from 1 to 65535.",
+	"share.err.share": "Enter the name of the shared folder.",
+	"share.err.save": "Couldn't save the share.",
+	"share.unavailable":
+		"Network shares aren't available in this build of the app.",
+
+	// gallery
+	"tab.gallery": "Gallery",
+	"gallery.camera": "Camera",
+	"gallery.count": "{n} items",
+	"gallery.hide": "Hide this gallery",
+	"gallery.unhide": "Show this gallery again",
+	"gallery.showHidden": "Show hidden galleries",
+	"gallery.hideHidden": "Stop showing hidden galleries",
+	"gallery.empty": "No photos or videos found.",
+	"gallery.allHidden":
+		"All galleries are hidden. Tap the eye button to show them.",
+	"gallery.unavailable":
+		"The gallery isn't available in this build of the app.",
+	"gallery.error": "Couldn't read your photos and videos.",
+	"gallery.byDay": "Days",
+	"gallery.byMonth": "Months",
+	"gallery.byYear": "Years",
+	"gallery.videoError": "This video can't be played.",
+	"gallery.close": "Close",
+	"gallery.addFolder": "Add this folder to the Gallery",
+	"gallery.removeFolder": "Remove this folder from the Gallery",
+	"gallery.added":
+		"Added to the Gallery. The photos and videos in this folder and its subfolders will show up in the Gallery tab.",
+	"gallery.included": "This folder is already part of the Gallery.",
+	"gallery.removeSource": "Remove “{name}” from the Gallery",
+	"gallery.loadError": "Couldn't get this file from the share.",
+
 	// sd card
 	"sd.title": "Allow access to the SD card",
 	"sd.body":
@@ -143,7 +214,8 @@ export const en = {
 	"settings.languageSystem": "System default",
 	"settings.files": "Files",
 	"settings.showHidden": "Show hidden files",
-	"settings.showHiddenHint": "Files and folders whose name starts with a dot.",
+	"settings.showHiddenHint":
+		"Files and folders whose name starts with a dot.",
 	"settings.haptics": "Haptics",
 	"settings.hapticsToggle": "Haptic feedback",
 	"settings.hapticsHint": "Short vibrations when you tap buttons.",

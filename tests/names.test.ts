@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { uniqueName } from "../src/utils/names";
+import { checkFolderName, uniqueName } from "../src/utils/names";
 
 const taken = (...names: string[]) => new Set(names.map((n) => n.toLowerCase()));
 
@@ -41,5 +41,45 @@ describe("uniqueName", () => {
 		expect(uniqueName("backup.tar.gz", false, taken("backup.tar.gz"))).toBe(
 			"backup.tar (1).gz",
 		);
+	});
+});
+
+describe("checkFolderName", () => {
+	it("accepts a free name and trims the spaces around it", () => {
+		expect(checkFolderName("  Books ", taken("music"))).toEqual({
+			ok: true,
+			name: "Books",
+		});
+	});
+
+	it("refuses an empty name", () => {
+		expect(checkFolderName("", taken())).toEqual({ ok: false, error: "empty" });
+		expect(checkFolderName("   ", taken())).toEqual({
+			ok: false,
+			error: "empty",
+		});
+	});
+
+	it("refuses names that can't be a folder name", () => {
+		for (const bad of ["a/b", ".", "..", "x\0y"]) {
+			expect(checkFolderName(bad, taken())).toEqual({
+				ok: false,
+				error: "invalid",
+			});
+		}
+	});
+
+	it("refuses a name that is taken, whatever the capitals", () => {
+		expect(checkFolderName("BOOKS", taken("books"))).toEqual({
+			ok: false,
+			error: "exists",
+		});
+	});
+
+	it("allows a name that starts with a dot", () => {
+		expect(checkFolderName(".hidden", taken())).toEqual({
+			ok: true,
+			name: ".hidden",
+		});
 	});
 });

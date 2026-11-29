@@ -9,14 +9,15 @@ import { feedback } from "../utils/feedback";
 import { readableOn } from "../utils/format";
 import type { IconName } from "./fileIcons";
 
-export type TabId = "files" | "storage";
+export type TabId = "files" | "gallery" | "storage";
 
 const TABS: {
 	id: TabId;
 	icon: IconName;
-	label: "tab.files" | "tab.storage";
+	label: "tab.files" | "tab.gallery" | "tab.storage";
 }[] = [
 	{ id: "files", icon: "folder-open-outline", label: "tab.files" },
+	{ id: "gallery", icon: "images-outline", label: "tab.gallery" },
 	{ id: "storage", icon: "pie-chart-outline", label: "tab.storage" },
 ];
 
@@ -46,6 +47,7 @@ export default function TabBar({ active, onChange }: Props) {
 					<Pressable
 						key={tab.id}
 						accessibilityRole="tab"
+						accessibilityLabel={t(tab.label)}
 						accessibilityState={{ selected: on }}
 						onPress={() => {
 							if (on) return;
@@ -55,7 +57,14 @@ export default function TabBar({ active, onChange }: Props) {
 						style={[s.tab, on && s.tabOn]}
 					>
 						<Ionicons name={tab.icon} size={22} color={color} />
-						<Text style={[s.label, { color }]}>{t(tab.label)}</Text>
+						{on && (
+							<Text
+								style={[s.label, { color }]}
+								numberOfLines={1}
+							>
+								{t(tab.label)}
+							</Text>
+						)}
 					</Pressable>
 				);
 			})}
@@ -71,15 +80,16 @@ const makeStyles = (t: Theme) =>
 			paddingTop: 8,
 			backgroundColor: t.card,
 		},
+		// Only the selected tab has room for its name, so the three never crowd each other.
 		tab: {
-			flex: 1,
 			flexDirection: "row",
 			alignItems: "center",
 			justifyContent: "center",
 			gap: 8,
 			paddingVertical: 9,
+			paddingHorizontal: 18,
 			borderRadius: 18,
 		},
-		tabOn: { backgroundColor: t.accent },
-		label: { fontWeight: "700", fontSize: 14 },
+		tabOn: { flex: 1, backgroundColor: t.accent },
+		label: { flexShrink: 1, fontWeight: "700", fontSize: 14 },
 	});

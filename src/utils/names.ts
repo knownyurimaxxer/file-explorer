@@ -20,3 +20,24 @@ export function uniqueName(
 		if (!taken.has(candidate.toLowerCase())) return candidate;
 	}
 }
+
+export type FolderNameError = "empty" | "invalid" | "exists";
+
+/**
+ * Checks what the person typed as the name of a new folder. Spaces at the
+ * ends are dropped. `taken` holds the names already in the folder, in lower
+ * case (see uniqueName). A name that is taken is refused, not renumbered: the
+ * person chose it on purpose.
+ */
+export function checkFolderName(
+	raw: string,
+	taken: ReadonlySet<string>,
+): { ok: true; name: string } | { ok: false; error: FolderNameError } {
+	const name = raw.trim();
+	if (name === "") return { ok: false, error: "empty" };
+	if (/[/\0]/.test(name) || name === "." || name === "..") {
+		return { ok: false, error: "invalid" };
+	}
+	if (taken.has(name.toLowerCase())) return { ok: false, error: "exists" };
+	return { ok: true, name };
+}

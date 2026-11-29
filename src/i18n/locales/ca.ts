@@ -71,6 +71,77 @@ export const ca: Messages = {
 	"op.err.sd": "Sense accés a la targeta SD.",
 	"op.err.other": "Alguna cosa ha anat malament.",
 
+	// new folder
+	"folder.new": "Carpeta nova",
+	"folder.namePlaceholder": "Nom de la carpeta",
+	"folder.create": "Crea",
+	"folder.err.empty": "Escriu un nom per a la carpeta.",
+	"folder.err.invalid": "Aquest nom no és vàlid. No pot contenir «/».",
+	"folder.err.exists":
+		"Ja hi ha un fitxer o una carpeta amb aquest nom aquí.",
+	"folder.err.failed": "No s'ha pogut crear la carpeta.",
+
+	// network shares
+	"files.remoteError": "No es pot accedir a aquest recurs compartit.",
+	"files.opening": "S'està obrint {name}…",
+	"share.add": "Afegeix un recurs compartit",
+	"share.edit": "Edita el recurs compartit",
+	"share.remove": "Treu el recurs compartit",
+	"share.removeBody":
+		"«{name}» se suprimirà d'aquesta app. No s'esborra res del servidor.",
+	"share.name": "Nom",
+	"share.namePlaceholder": "El meu NAS",
+	"share.protocol": "Tipus",
+	"share.host": "Adreça del servidor",
+	"share.hostPlaceholder": "192.168.1.10 o nas.local",
+	"share.port": "Port",
+	"share.shareName": "Carpeta compartida",
+	"share.shareNamePlaceholder": "Nom del recurs al servidor",
+	"share.root": "Carpeta d'inici (opcional)",
+	"share.user": "Usuari",
+	"share.userHint": "Deixa-ho buit per a accés de convidat o anònim.",
+	"share.password": "Contrasenya",
+	"share.test": "Prova la connexió",
+	"share.testing": "Provant…",
+	"share.testOk": "Connectat.",
+	"share.testFail": "No s'ha pogut connectar. {detail}",
+	"share.save": "Desa",
+	"share.err.name": "Posa un nom al recurs.",
+	"share.err.host": "Escriu l'adreça del servidor.",
+	"share.err.port": "El port ha de ser un número de l'1 al 65535.",
+	"share.err.share": "Escriu el nom de la carpeta compartida.",
+	"share.err.save": "No s'ha pogut desar el recurs.",
+	"share.unavailable":
+		"Els recursos de xarxa no estan disponibles en aquesta versió de l'app.",
+
+	// gallery
+	"tab.gallery": "Galeria",
+	"gallery.camera": "Càmera",
+	"gallery.count": "{n} elements",
+	"gallery.hide": "Amaga aquesta galeria",
+	"gallery.unhide": "Torna a mostrar aquesta galeria",
+	"gallery.showHidden": "Mostra les galeries amagades",
+	"gallery.hideHidden": "Deixa de mostrar les galeries amagades",
+	"gallery.empty": "No s'han trobat fotos ni vídeos.",
+	"gallery.allHidden":
+		"Totes les galeries estan amagades. Toca el botó de l'ull per mostrar-les.",
+	"gallery.unavailable":
+		"La galeria no està disponible en aquesta versió de l'app.",
+	"gallery.error": "No s'han pogut llegir les teves fotos i vídeos.",
+	"gallery.byDay": "Dies",
+	"gallery.byMonth": "Mesos",
+	"gallery.byYear": "Anys",
+	"gallery.videoError": "Aquest vídeo no es pot reproduir.",
+	"gallery.close": "Tanca",
+	"gallery.addFolder": "Afegeix aquesta carpeta a la Galeria",
+	"gallery.removeFolder": "Treu aquesta carpeta de la Galeria",
+	"gallery.added":
+		"Afegida a la Galeria. Les fotos i vídeos d'aquesta carpeta i de les seves subcarpetes apareixeran a la pestanya Galeria.",
+	"gallery.included": "Aquesta carpeta ja forma part de la Galeria.",
+	"gallery.removeSource": "Treu «{name}» de la Galeria",
+	"gallery.loadError":
+		"No s'ha pogut obtenir aquest fitxer del recurs compartit.",
+
 	// sd card
 	"sd.title": "Permet l'accés a la targeta SD",
 	"sd.body":
@@ -140,7 +211,8 @@ export const ca: Messages = {
 	"settings.languageSystem": "Predeterminat del sistema",
 	"settings.files": "Fitxers",
 	"settings.showHidden": "Mostra els fitxers ocults",
-	"settings.showHiddenHint": "Fitxers i carpetes el nom dels quals comença amb un punt.",
+	"settings.showHiddenHint":
+		"Fitxers i carpetes el nom dels quals comença amb un punt.",
 	"settings.haptics": "Vibració",
 	"settings.hapticsToggle": "Resposta tàctil",
 	"settings.hapticsHint": "Vibracions curtes en tocar botons.",
