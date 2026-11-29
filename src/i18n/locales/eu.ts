@@ -121,11 +121,9 @@ export const eu: Messages = {
 	"gallery.count": "{n} elementu",
 	"gallery.hide": "Ezkutatu galeria hau",
 	"gallery.unhide": "Erakutsi galeria hau berriro",
-	"gallery.showHidden": "Erakutsi ezkutuko galeriak",
-	"gallery.hideHidden": "Utzi ezkutuko galeriak erakusteari",
 	"gallery.empty": "Ez da argazkirik edo bideorik aurkitu.",
 	"gallery.allHidden":
-		"Galeria guztiak ezkutuan daude. Ukitu begiaren botoia erakusteko.",
+		"Galeria guztiak ezkutuan daude. Aktibatu ezarpenetan «Erakutsi ezkutuko fitxategiak eta galeriak» ikusteko.",
 	"gallery.unavailable":
 		"Galeria ez dago erabilgarri aplikazioaren bertsio honetan.",
 	"gallery.error": "Ezin izan dira zure argazkiak eta bideoak irakurri.",
@@ -212,9 +210,9 @@ export const eu: Messages = {
 		"“Sistemaren lehenetsia” zure telefonoaren hizkuntza jarraitzen du, eta ingelesa erabiltzen du zure hizkuntza erabilgarri ez badago.",
 	"settings.languageSystem": "Sistemaren lehenetsia",
 	"settings.files": "Fitxategiak",
-	"settings.showHidden": "Erakutsi ezkutuko fitxategiak",
+	"settings.showHidden": "Erakutsi ezkutuko fitxategiak eta galeriak",
 	"settings.showHiddenHint":
-		"Izena puntu batekin hasten den fitxategi eta karpetak.",
+		"Izena puntu batekin hasten den fitxategi eta karpetak, eta Galerian luze sakatuta ezkutatu dituzun galeriak.",
 	"settings.haptics": "Bibrazioa",
 	"settings.hapticsToggle": "Ukipen-erantzuna",
 	"settings.hapticsHint": "Bibrazio laburrak botoiak sakatzean.",

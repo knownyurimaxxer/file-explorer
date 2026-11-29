@@ -117,6 +117,7 @@ export default function MainScreen({
 					active={tab === "gallery" && !settingsOpen}
 					places={browser.places}
 					gallerySources={gallerySources}
+					showHidden={settings.showHidden}
 					onOpenSettings={openSettings}
 					onExit={() => setTab("files")}
 				/>

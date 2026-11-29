@@ -125,11 +125,9 @@ export const en = {
 	"gallery.count": "{n} items",
 	"gallery.hide": "Hide this gallery",
 	"gallery.unhide": "Show this gallery again",
-	"gallery.showHidden": "Show hidden galleries",
-	"gallery.hideHidden": "Stop showing hidden galleries",
 	"gallery.empty": "No photos or videos found.",
 	"gallery.allHidden":
-		"All galleries are hidden. Tap the eye button to show them.",
+		"All galleries are hidden. Turn on “Show hidden files and galleries” in the settings to see them.",
 	"gallery.unavailable":
 		"The gallery isn't available in this build of the app.",
 	"gallery.error": "Couldn't read your photos and videos.",
@@ -213,9 +211,9 @@ export const en = {
 		"“System default” follows your phone's language, and uses English if your language isn't available.",
 	"settings.languageSystem": "System default",
 	"settings.files": "Files",
-	"settings.showHidden": "Show hidden files",
+	"settings.showHidden": "Show hidden files and galleries",
 	"settings.showHiddenHint":
-		"Files and folders whose name starts with a dot.",
+		"Files and folders whose name starts with a dot, and galleries you hid by holding them in the Gallery.",
 	"settings.haptics": "Haptics",
 	"settings.hapticsToggle": "Haptic feedback",
 	"settings.hapticsHint": "Short vibrations when you tap buttons.",

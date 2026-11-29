@@ -50,6 +50,8 @@ type Props = {
 	places: Place[];
 	/** The folders of shares that are part of the Gallery. */
 	gallerySources: GallerySources;
+	/** The "show hidden" setting: hidden galleries are listed (dimmed) when it is on. */
+	showHidden: boolean;
 	/** The settings button, in the same place as on the other tabs. */
 	onOpenSettings: () => void;
 	/** Back from the list of galleries: go to the Files tab. */
@@ -63,6 +65,7 @@ export default function GalleryScreen({
 	active,
 	places,
 	gallerySources,
+	showHidden,
 	onOpenSettings,
 	onExit,
 }: Props) {
@@ -85,7 +88,6 @@ export default function GalleryScreen({
 		setRefreshes((n) => n + 1);
 	};
 	const { hidden, setHidden } = useHiddenGalleries();
-	const [showHidden, setShowHidden] = useState(false);
 	const [openKey, setOpenKey] = useState<string | null>(null);
 	const [viewer, setViewer] = useState<{
 		items: readonly MediaItem[];
@@ -271,30 +273,6 @@ export default function GalleryScreen({
 								color={theme.accent}
 							/>
 						)}
-						{(hidden.size > 0 || showHidden) && (
-							<Pressable
-								accessibilityRole="button"
-								accessibilityLabel={
-									showHidden
-										? t("gallery.hideHidden")
-										: t("gallery.showHidden")
-								}
-								hitSlop={8}
-								onPress={() => {
-									feedback("action");
-									setShowHidden((v) => !v);
-								}}
-								style={s.icon}
-							>
-								<Ionicons
-									name={
-										showHidden ? "eye" : "eye-off-outline"
-									}
-									size={24}
-									color={readableOn(theme.background)}
-								/>
-							</Pressable>
-						)}
 						<Pressable
 							accessibilityRole="button"
 							onPress={() => {
@@ -448,7 +426,6 @@ const makeStyles = (t: Theme) =>
 			fontWeight: "800",
 		},
 		right: { flexDirection: "row", alignItems: "center", gap: 8 },
-		icon: { padding: 4 },
 		// the negative margin pulls the icon itself to 15 from the edge (not its 4 of padding)
 		gear: { padding: 4, marginRight: -4 },
 		dim: { opacity: 0.5 },
