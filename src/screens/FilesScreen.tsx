@@ -33,7 +33,6 @@ import ShareModal from "../components/ShareModal";
 import SortModal from "../components/SortModal";
 import { useI18n } from "../i18n/I18nContext";
 import { useBrowser } from "../hooks/useBrowser";
-import type { GallerySources } from "../hooks/useGallerySources";
 import { useFileOps } from "../hooks/useFileOps";
 import { useFileSearch } from "../hooks/useFileSearch";
 import { useSelection } from "../hooks/useSelection";
@@ -67,8 +66,6 @@ type Props = {
 	accessAsked: boolean;
 	onAccessAsked: () => void;
 	onOpenSettings: () => void;
-	/** The folders of shares that are part of the Gallery. */
-	gallerySources: GallerySources;
 };
 
 const COLUMN_MIN_WIDTH = 360;
@@ -84,7 +81,6 @@ export default function FilesScreen({
 	accessAsked,
 	onAccessAsked,
 	onOpenSettings,
-	gallerySources,
 }: Props) {
 	const theme = useTheme();
 	const { t, locale } = useI18n();
@@ -231,20 +227,6 @@ export default function FilesScreen({
 		onAccessAsked();
 		openAllFilesAccessSettings();
 	};
-
-	/** The Gallery button of a folder of a share: adds the folder (and what is below it) to the Gallery, or takes it out. */
-	const onGalleryButton = () => {
-		feedback("action");
-		const result = gallerySources.toggle(uri);
-		if (result === "added") {
-			Alert.alert(t("gallery.addFolder"), t("gallery.added"));
-		} else if (result === "included") {
-			Alert.alert(t("gallery.addFolder"), t("gallery.included"));
-		}
-	};
-	const gallerySourceStatus = remoteHere
-		? gallerySources.status(uri)
-		: "none";
 
 	/** The text of a place's chip: its own name (an SD card's label, a share's name) or the app's generic one. */
 	const placeLabel = (p: Place | undefined): string =>
@@ -564,34 +546,6 @@ export default function FilesScreen({
 						</View>
 					))}
 				</ScrollView>
-				{remoteHere && (
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={
-							gallerySourceStatus === "source"
-								? t("gallery.removeFolder")
-								: t("gallery.addFolder")
-						}
-						hitSlop={8}
-						onPress={onGalleryButton}
-						style={[
-							s.newFolderBtn,
-							gallerySourceStatus === "inside" && {
-								opacity: 0.5,
-							},
-						]}
-					>
-						<Ionicons
-							name={
-								gallerySourceStatus === "none"
-									? "images-outline"
-									: "images"
-							}
-							size={24}
-							color={onBg}
-						/>
-					</Pressable>
-				)}
 				<Pressable
 					accessibilityRole="button"
 					accessibilityLabel={t("folder.new")}

@@ -120,11 +120,9 @@ export const es: Messages = {
 	"gallery.count": "{n} elementos",
 	"gallery.hide": "Ocultar esta galería",
 	"gallery.unhide": "Volver a mostrar esta galería",
-	"gallery.showHidden": "Mostrar galerías ocultas",
-	"gallery.hideHidden": "Dejar de mostrar galerías ocultas",
 	"gallery.empty": "No se encontraron fotos ni vídeos.",
 	"gallery.allHidden":
-		"Todas las galerías están ocultas. Toca el botón del ojo para mostrarlas.",
+		"Todas las galerías están ocultas. Activa «Mostrar archivos y galerías ocultos» en los ajustes para verlas.",
 	"gallery.unavailable":
 		"La galería no está disponible en esta versión de la app.",
 	"gallery.error": "No se pudieron leer tus fotos y vídeos.",
@@ -133,12 +131,6 @@ export const es: Messages = {
 	"gallery.byYear": "Años",
 	"gallery.videoError": "Este vídeo no se puede reproducir.",
 	"gallery.close": "Cerrar",
-	"gallery.addFolder": "Añadir esta carpeta a la Galería",
-	"gallery.removeFolder": "Quitar esta carpeta de la Galería",
-	"gallery.added":
-		"Añadida a la Galería. Las fotos y vídeos de esta carpeta y sus subcarpetas aparecerán en la pestaña Galería.",
-	"gallery.included": "Esta carpeta ya forma parte de la Galería.",
-	"gallery.removeSource": "Quitar «{name}» de la Galería",
 	"gallery.loadError":
 		"No se pudo obtener este archivo del recurso compartido.",
 
@@ -209,9 +201,9 @@ export const es: Messages = {
 		"«Predeterminado del sistema» sigue el idioma de tu teléfono, y usa inglés si tu idioma no está disponible.",
 	"settings.languageSystem": "Predeterminado del sistema",
 	"settings.files": "Archivos",
-	"settings.showHidden": "Mostrar archivos ocultos",
+	"settings.showHidden": "Mostrar archivos y galerías ocultos",
 	"settings.showHiddenHint":
-		"Archivos y carpetas cuyo nombre empieza por un punto.",
+		"Archivos y carpetas cuyo nombre empieza por un punto, y galerías que ocultaste manteniéndolas pulsadas en la Galería.",
 	"settings.haptics": "Vibración",
 	"settings.hapticsToggle": "Respuesta háptica",
 	"settings.hapticsHint": "Vibraciones cortas al tocar botones.",

@@ -21,8 +21,9 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
 					volume TEXT PRIMARY KEY NOT NULL,
 					tree   TEXT NOT NULL
 				);
-				CREATE TABLE IF NOT EXISTS gallery_sources (
-					uri TEXT PRIMARY KEY NOT NULL
+				CREATE TABLE IF NOT EXISTS gallery_scans (
+					source TEXT PRIMARY KEY NOT NULL,
+					json   TEXT NOT NULL
 				);
 				CREATE TABLE IF NOT EXISTS hidden_galleries (
 					key TEXT PRIMARY KEY NOT NULL
@@ -181,29 +182,30 @@ export async function setGalleryHidden(
 	}
 }
 
-/** The folders of network shares added to the Gallery (remote:// addresses). Not part of the settings: "Reset settings" leaves them alone. */
-export async function getGallerySources(): Promise<string[]> {
+/**
+ * What the last scan of each share found (its folders with photos and videos),
+ * as JSON by the share's address, so the Gallery has something to show before a
+ * new scan is done.
+ */
+export async function getGalleryScans(): Promise<Record<string, string>> {
 	try {
 		const db = await getDb();
-		const rows = await db.getAllAsync<{ uri: string }>(
-			"SELECT uri FROM gallery_sources ORDER BY rowid",
+		const rows = await db.getAllAsync<{ source: string; json: string }>(
+			"SELECT source, json FROM gallery_scans",
 		);
-		return rows.map((r) => r.uri);
+		return Object.fromEntries(rows.map((r) => [r.source, r.json]));
 	} catch {
-		return []; /* no database: no folders */
+		return {};
 	}
 }
 
-/** Saves the whole list (it is short). */
-export async function saveGallerySources(
-	uris: readonly string[],
+export async function putGalleryScan(
+	source: string,
+	json: string,
 ): Promise<void> {
 	const db = await getDb();
-	await db.runAsync("DELETE FROM gallery_sources");
-	for (const uri of uris) {
-		await db.runAsync(
-			"INSERT OR IGNORE INTO gallery_sources (uri) VALUES (?)",
-			[uri],
-		);
-	}
+	await db.runAsync(
+		"INSERT INTO gallery_scans (source, json) VALUES (?, ?) ON CONFLICT(source) DO UPDATE SET json = excluded.json",
+		[source, json],
+	);
 }

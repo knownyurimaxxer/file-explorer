@@ -3,12 +3,15 @@ package expo.modules.mediaindex
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
+import android.media.MediaScannerConnection
 import android.provider.MediaStore
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -25,6 +28,24 @@ class MediaIndexModule : Module() {
 
   private val context: Context
     get() = appContext.reactContext ?: throw IllegalStateException("No context")
+
+  private companion object {
+    val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif")
+    val VIDEO_EXTENSIONS = setOf("mp4", "m4v", "mov", "mkv", "webm", "3gp", "avi", "mpg", "mpeg", "wmv", "flv")
+    /** Folders of a drive that only hold system leftovers or trash. */
+    val SKIP_FOLDERS = setOf("lost.dir", "lost+found", "system volume information", "\$recycle.bin")
+    const val MAX_SCAN_DEPTH = 12
+
+    /** 1 = a picture, 2 = a video, 0 = neither. */
+    fun mediaKind(name: String): Int {
+      val extension = name.substringAfterLast('.', "").lowercase()
+      return when {
+        extension in IMAGE_EXTENSIONS -> 1
+        extension in VIDEO_EXTENSIONS -> 2
+        else -> 0
+      }
+    }
+  }
 
   override fun definition() = ModuleDefinition {
     Name("MediaIndex")
@@ -85,6 +106,103 @@ class MediaIndexModule : Module() {
 
     // A small picture of a video's first moments, saved in the cache. Returns its path.
     AsyncFunction("videoThumbnail") { path: String, size: Int -> videoThumbnail(path, size) }
+
+    // For storage Android hasn't indexed (a USB drive, sometimes an SD card): walks the folders itself.
+    // Same answer as "folders", for every folder below `roots` that directly holds photos or videos.
+    AsyncFunction("scanFolders") { roots: List<String> ->
+      val out = ArrayList<Map<String, Any?>>()
+      for (root in roots) {
+        val queue = ArrayDeque<Pair<File, Int>>()
+        queue.add(File(root) to 0)
+        while (queue.isNotEmpty()) {
+          val (dir, depth) = queue.removeFirst()
+          val children = dir.listFiles() ?: continue
+          var images = 0
+          var videos = 0
+          var newest = -1L
+          var cover = ""
+          var coverIsVideo = false
+          for (child in children) {
+            val name = child.name
+            if (name.startsWith(".")) continue
+            if (child.isDirectory) {
+              val skip = (depth == 0 && name.equals("Android", ignoreCase = true)) || SKIP_FOLDERS.contains(name.lowercase())
+              if (!skip && depth < MAX_SCAN_DEPTH) queue.add(child to depth + 1)
+              continue
+            }
+            val kind = mediaKind(name)
+            if (kind == 0) continue
+            if (kind == 2) videos++ else images++
+            val date = child.lastModified()
+            if (date >= newest) {
+              newest = date
+              cover = child.absolutePath
+              coverIsVideo = kind == 2
+            }
+          }
+          if (images + videos > 0) {
+            out.add(
+              mapOf(
+                "dir" to dir.absolutePath,
+                "images" to images,
+                "videos" to videos,
+                "newest" to newest,
+                "cover" to cover,
+                "coverIsVideo" to coverIsVideo
+              )
+            )
+          }
+        }
+      }
+      out
+    }
+
+    // The photos and videos directly inside these folders, read from the folders themselves (for the ones "scanFolders" found).
+    AsyncFunction("listMedia") { dirs: List<String> ->
+      val out = ArrayList<Map<String, Any?>>()
+      for (dir in dirs) {
+        for (file in File(dir).listFiles() ?: continue) {
+          if (file.name.startsWith(".") || file.isDirectory) continue
+          val kind = mediaKind(file.name)
+          if (kind == 0) continue
+          out.add(
+            mapOf(
+              "path" to file.absolutePath,
+              "date" to file.lastModified(),
+              "size" to file.length(),
+              "duration" to 0L,
+              "isVideo" to (kind == 2)
+            )
+          )
+        }
+      }
+      out
+    }
+
+    // Files were deleted: take them out of the media index, so the Gallery stops listing them.
+    AsyncFunction("forget") { paths: List<String> ->
+      forget(paths)
+      Unit
+    }
+  }
+
+  private fun forget(paths: List<String>) {
+    if (paths.isEmpty()) return
+    val gone = paths.filter { !File(it).exists() }
+    // Only rows of files that are really gone: removing the row of a file that still exists would delete it.
+    for (path in gone) {
+      runCatching {
+        context.contentResolver.delete(
+          MediaStore.Files.getContentUri("external"),
+          "${MediaStore.MediaColumns.DATA} = ?",
+          arrayOf(path)
+        )
+      }
+    }
+    // Also let the scanner look at each path (it drops what is gone and refreshes what is not).
+    val done = CountDownLatch(paths.size)
+    MediaScannerConnection.scanFile(context, paths.toTypedArray(), null) { _, _ -> done.countDown() }
+    done.await(5, TimeUnit.SECONDS)
   }
 
   /** Calls `each` for every row of the images or the videos table that matches. `date` is milliseconds; `duration` is 0 for images. */

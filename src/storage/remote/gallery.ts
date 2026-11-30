@@ -1,7 +1,7 @@
 /**
  * Finding and listing the photos and videos of a share. There is no media
- * index on a server, so the folders are walked over the network, one listing
- * at a time, and only for the folders the person added to the Gallery.
+ * index on a server, so the folders are walked over the network, a few
+ * listings at a time, starting from the share's own start folder.
  */
 import {
 	mediaKindOf,
@@ -10,12 +10,15 @@ import {
 } from "../../utils/galleries";
 import { remoteList } from "./api";
 
-/** How deep below an added folder the scan looks, and the most folders it lists. */
-const MAX_DEPTH = 6;
-const MAX_FOLDERS = 400;
+/** How deep below the start folder the scan looks, how many folders it lists at most, and how many at once. */
+const MAX_DEPTH = 8;
+const MAX_FOLDERS = 1500;
+const PARALLEL = 4;
 
-/** Folders that only hold generated or discarded copies (a NAS's thumbnails, its recycle bin). */
-const skipFolder = (name: string) => /^[.@#]/.test(name);
+/** Folders that only hold generated or discarded copies (a NAS's thumbnails, a recycle bin, system leftovers). */
+const skipFolder = (name: string) =>
+	/^[.@#$]/.test(name) ||
+	/^(system volume information|lost\+found|lost\.dir)$/i.test(name);
 
 /**
  * Walks `source` and everything below it, calling `onFound` for each folder
@@ -27,16 +30,16 @@ export async function scanRemoteSource(
 	cancelled: () => boolean,
 ): Promise<void> {
 	const queue: { uri: string; depth: number }[] = [{ uri: source, depth: 0 }];
-	let listed = 0;
-	while (queue.length > 0 && listed < MAX_FOLDERS && !cancelled()) {
-		const { uri, depth } = queue.shift()!;
+	let started = 0;
+	let running = 0;
+
+	async function scanOne(uri: string, depth: number): Promise<void> {
 		let entries;
 		try {
 			entries = await remoteList(uri);
 		} catch {
-			continue;
+			return;
 		}
-		listed++;
 		let images = 0;
 		let videos = 0;
 		let newest = -1;
@@ -62,6 +65,33 @@ export async function scanRemoteSource(
 		if (images + videos > 0)
 			onFound({ dir: uri, images, videos, newest, cover, coverIsVideo });
 	}
+
+	await new Promise<void>((resolve) => {
+		const pump = () => {
+			while (
+				running < PARALLEL &&
+				queue.length > 0 &&
+				started < MAX_FOLDERS &&
+				!cancelled()
+			) {
+				const job = queue.shift()!;
+				started++;
+				running++;
+				scanOne(job.uri, job.depth)
+					.catch(() => {})
+					.finally(() => {
+						running--;
+						pump();
+					});
+			}
+			if (
+				running === 0 &&
+				(queue.length === 0 || started >= MAX_FOLDERS || cancelled())
+			)
+				resolve();
+		};
+		pump();
+	});
 }
 
 /** The photos and videos directly inside these folders of a share (unsorted). */

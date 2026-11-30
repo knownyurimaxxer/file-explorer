@@ -22,6 +22,8 @@ type Props = {
 	items: readonly MediaItem[];
 	startIndex: number;
 	onClose: () => void;
+	/** Delete this item (the caller asks first, then does it, and updates `items`). */
+	onDelete: (item: MediaItem) => void;
 };
 
 /**
@@ -62,12 +64,19 @@ function useLocalUri(item: MediaItem | undefined): {
 }
 
 /** Full screen: photos you can zoom and flick through, videos you can play. */
-export default function MediaViewer({ items, startIndex, onClose }: Props) {
+export default function MediaViewer({
+	items,
+	startIndex,
+	onClose,
+	onDelete,
+}: Props) {
 	const { t, locale } = useI18n();
 	const insets = useSafeAreaInsets();
 	const { width, height } = useWindowDimensions();
-	const [index, setIndex] = useState(startIndex);
+	const [wanted, setIndex] = useState(startIndex);
 	const [barVisible, setBarVisible] = useState(true);
+	// When the item shown is deleted the list gets shorter: show the one that took its place (or the last).
+	const index = Math.min(wanted, Math.max(0, items.length - 1));
 
 	const item = items[index];
 	const hasPrev = index > 0;
@@ -174,6 +183,22 @@ export default function MediaViewer({ items, startIndex, onClose }: Props) {
 								{index + 1} / {items.length} · {when}
 							</Text>
 						</View>
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel={t("action.delete")}
+							hitSlop={10}
+							onPress={() => {
+								feedback("action");
+								onDelete(item);
+							}}
+							style={styles.iconButton}
+						>
+							<Ionicons
+								name="trash-outline"
+								size={24}
+								color="#FF6B6B"
+							/>
+						</Pressable>
 					</View>
 				)}
 

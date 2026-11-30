@@ -121,11 +121,9 @@ export const pt: Messages = {
 	"gallery.count": "{n} itens",
 	"gallery.hide": "Ocultar esta galeria",
 	"gallery.unhide": "Mostrar esta galeria novamente",
-	"gallery.showHidden": "Mostrar galerias ocultas",
-	"gallery.hideHidden": "Deixar de mostrar galerias ocultas",
 	"gallery.empty": "Não foram encontradas fotografias nem vídeos.",
 	"gallery.allHidden":
-		"Todas as galerias estão ocultas. Toque no botão do olho para as mostrar.",
+		"Todas as galerias estão ocultas. Ative «Mostrar ficheiros e galerias ocultos» nas definições para as ver.",
 	"gallery.unavailable": "A galeria não está disponível nesta versão da app.",
 	"gallery.error": "Não foi possível ler as suas fotografias e vídeos.",
 	"gallery.byDay": "Dias",
@@ -133,12 +131,6 @@ export const pt: Messages = {
 	"gallery.byYear": "Anos",
 	"gallery.videoError": "Não é possível reproduzir este vídeo.",
 	"gallery.close": "Fechar",
-	"gallery.addFolder": "Adicionar esta pasta à Galeria",
-	"gallery.removeFolder": "Remover esta pasta da Galeria",
-	"gallery.added":
-		"Adicionada à Galeria. As fotografias e vídeos desta pasta e das suas subpastas aparecerão no separador Galeria.",
-	"gallery.included": "Esta pasta já faz parte da Galeria.",
-	"gallery.removeSource": "Remover «{name}» da Galeria",
 	"gallery.loadError": "Não foi possível obter este ficheiro da partilha.",
 
 	// sd card
@@ -210,9 +202,9 @@ export const pt: Messages = {
 		"“Predefinição do sistema” segue o idioma do teu telemóvel e usa inglês se o teu idioma não estiver disponível.",
 	"settings.languageSystem": "Predefinição do sistema",
 	"settings.files": "Ficheiros",
-	"settings.showHidden": "Mostrar ficheiros ocultos",
+	"settings.showHidden": "Mostrar ficheiros e galerias ocultos",
 	"settings.showHiddenHint":
-		"Ficheiros e pastas cujo nome começa com um ponto.",
+		"Ficheiros e pastas cujo nome começa com um ponto, e galerias que ocultou ao manter premidas na Galeria.",
 	"settings.haptics": "Vibração",
 	"settings.hapticsToggle": "Resposta háptica",
 	"settings.hapticsHint": "Vibrações curtas ao tocar em botões.",
