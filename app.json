@@ -33,6 +33,7 @@
 			"expo-localization",
 			"./plugins/withLegacyStorage",
 			"./plugins/withOpenFileProvider",
+			"./plugins/withExternalIntents",
 			[
 				"expo-splash-screen",
 				{
@@ -40,10 +41,7 @@
 					"backgroundColor": "#001935",
 					"imageWidth": 288
 				}
-			],
-			"expo-secure-store",
-			"expo-status-bar",
-			"expo-video"
+			]
 		]
 	}
 }

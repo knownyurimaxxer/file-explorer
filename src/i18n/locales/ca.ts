@@ -134,6 +134,11 @@ export const ca: Messages = {
 	"gallery.loadError":
 		"No s'ha pogut obtenir aquest fitxer del recurs compartit.",
 
+	// choosing files for another app
+	"picker.title": "Tria un fitxer",
+	"picker.titleMany": "Tria fitxers",
+	"picker.done": "Fet ({n})",
+
 	// sd card
 	"sd.title": "Permet l'accés a la targeta SD",
 	"sd.body":

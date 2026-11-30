@@ -138,6 +138,11 @@ export const en = {
 	"gallery.close": "Close",
 	"gallery.loadError": "Couldn't get this file from the share.",
 
+	// choosing files for another app
+	"picker.title": "Choose a file",
+	"picker.titleMany": "Choose files",
+	"picker.done": "Done ({n})",
+
 	// sd card
 	"sd.title": "Allow access to the SD card",
 	"sd.body":

@@ -22,8 +22,8 @@ type Props = {
 	items: readonly MediaItem[];
 	startIndex: number;
 	onClose: () => void;
-	/** Delete this item (the caller asks first, then does it, and updates `items`). */
-	onDelete: (item: MediaItem) => void;
+	/** Delete this item (the caller asks first, then does it, and updates `items`). Without it there is no delete button. */
+	onDelete?: (item: MediaItem) => void;
 };
 
 /**
@@ -183,22 +183,24 @@ export default function MediaViewer({
 								{index + 1} / {items.length} · {when}
 							</Text>
 						</View>
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={t("action.delete")}
-							hitSlop={10}
-							onPress={() => {
-								feedback("action");
-								onDelete(item);
-							}}
-							style={styles.iconButton}
-						>
-							<Ionicons
-								name="trash-outline"
-								size={24}
-								color="#FF6B6B"
-							/>
-						</Pressable>
+						{onDelete && (
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={t("action.delete")}
+								hitSlop={10}
+								onPress={() => {
+									feedback("action");
+									onDelete(item);
+								}}
+								style={styles.iconButton}
+							>
+								<Ionicons
+									name="trash-outline"
+									size={24}
+									color="#FF6B6B"
+								/>
+							</Pressable>
+						)}
 					</View>
 				)}
 

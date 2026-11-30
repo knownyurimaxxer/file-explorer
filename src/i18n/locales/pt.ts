@@ -133,6 +133,11 @@ export const pt: Messages = {
 	"gallery.close": "Fechar",
 	"gallery.loadError": "Não foi possível obter este ficheiro da partilha.",
 
+	// choosing files for another app
+	"picker.title": "Escolha um ficheiro",
+	"picker.titleMany": "Escolha ficheiros",
+	"picker.done": "Concluído ({n})",
+
 	// sd card
 	"sd.title": "Permitir o acesso ao cartão SD",
 	"sd.body":
