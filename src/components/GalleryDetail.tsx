@@ -179,48 +179,51 @@ export default function GalleryDetail({
 				/>
 			) : (
 				<View style={s.top}>
+					<Text style={s.title} numberOfLines={1}>
+						{galleryName}
+					</Text>
 					<Pressable
 						accessibilityRole="button"
 						accessibilityLabel={t("gallery.close")}
-						hitSlop={10}
+						hitSlop={8}
 						onPress={() => {
 							feedback("up");
 							onBack();
 						}}
-						style={s.back}
+						style={s.close}
 					>
-						<Ionicons name="arrow-back" size={24} color={onBg} />
+						<Ionicons name="close" size={24} color={onBg} />
 					</Pressable>
-					<View style={s.titles}>
-						<Text style={s.title} numberOfLines={1}>
-							{galleryName}
-						</Text>
-						<Text style={s.subtitle}>{subtitle}</Text>
-					</View>
 				</View>
 			)}
 
 			<View style={s.segments}>
-				{GRANULARITIES.map((g) => (
-					<Pressable
-						key={g.id}
-						accessibilityRole="button"
-						onPress={() => {
-							feedback("tab");
-							setGranularity(g.id);
-						}}
-						style={[s.segment, granularity === g.id && s.segmentOn]}
-					>
-						<Text
+				<View style={s.segmentGroup}>
+					{GRANULARITIES.map((g) => (
+						<Pressable
+							key={g.id}
+							accessibilityRole="button"
+							onPress={() => {
+								feedback("tab");
+								setGranularity(g.id);
+							}}
 							style={[
-								s.segmentText,
-								granularity === g.id && s.segmentTextOn,
+								s.segment,
+								granularity === g.id && s.segmentOn,
 							]}
 						>
-							{t(g.label)}
-						</Text>
-					</Pressable>
-				))}
+							<Text
+								style={[
+									s.segmentText,
+									granularity === g.id && s.segmentTextOn,
+								]}
+							>
+								{t(g.label)}
+							</Text>
+						</Pressable>
+					))}
+				</View>
+				<Text style={s.count}>{subtitle}</Text>
 			</View>
 			{!loaded ? (
 				<View style={s.center}>
@@ -255,35 +258,35 @@ const makeStyles = (t: Theme) =>
 	StyleSheet.create({
 		root: { flex: 1 },
 		center: { flex: 1, alignItems: "center", justifyContent: "center" },
-		// Same row as the Gallery list's header (and the Storage tab's).
+		// Exactly the Gallery list's header (and the Storage tab's): the title starts 14 from the
+		// edge and the icon sits where the settings icon sits there.
 		top: {
 			flexDirection: "row",
 			alignItems: "center",
+			justifyContent: "space-between",
 			gap: 12,
 			paddingHorizontal: 14,
 			paddingTop: 8,
 			paddingBottom: 4,
 			minHeight: 52,
 		},
-		// the negative margin puts the arrow itself 14 from the edge (not its 4 of padding)
-		back: { padding: 4, marginLeft: -4 },
-		titles: { flex: 1 },
 		title: {
+			flex: 1,
 			color: readableOn(t.background),
 			fontSize: 22,
 			fontWeight: "800",
 		},
-		subtitle: {
-			color: readableOn(t.background),
-			opacity: 0.6,
-			fontSize: 13,
-		},
+		// the negative margin pulls the icon itself to 15 from the edge (not its 4 of padding)
+		close: { padding: 4, marginRight: -4 },
 		segments: {
 			flexDirection: "row",
-			gap: 8,
-			paddingHorizontal: 12,
+			alignItems: "center",
+			justifyContent: "space-between",
+			paddingHorizontal: 14,
 			paddingBottom: 8,
 		},
+		segmentGroup: { flexDirection: "row", gap: 8 },
+		count: { color: readableOn(t.background), opacity: 0.6, fontSize: 13 },
 		segment: {
 			paddingHorizontal: 16,
 			paddingVertical: 6,
