@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getHiddenGalleries, setGalleryHidden } from "../storage/db";
+import {
+	getGalleryScans,
+	getHiddenGalleries,
+	putGalleryScan,
+	setGalleryHidden,
+} from "../storage/db";
 import { loadFolders, loadMedia } from "../storage/media";
 import { trimRemoteCache } from "../storage/remote/cache";
 import { loadRemoteMedia, scanRemoteSource } from "../storage/remote/gallery";
-import { getShare, subscribeShares } from "../storage/shares";
+import { listShares, subscribeShares } from "../storage/shares";
 import type { MediaItem, NativeFolder } from "../utils/galleries";
-import { isRemoteUri, parseRemoteUri } from "../utils/remote";
+import { isRemoteUri, remoteUri } from "../utils/remote";
 import { sortNewestFirst } from "../utils/timeline";
 
 /**
@@ -47,16 +52,14 @@ export function useMediaFolders(active: boolean) {
 }
 
 /**
- * The folders with photos or videos found on the shares' folders added to the
- * Gallery. Walking a share takes time, so it happens when the tab is first
- * shown, when the added folders change and on a refresh, not every time the
- * tab is shown. Folders appear as they are found.
+ * The folders with photos or videos found on the network shares, from each
+ * share's start folder. Walking a share takes time, so the last result is
+ * shown at once (it is saved) and a new walk replaces it when it finishes: it
+ * happens when the tab is first shown, when the shares change and on a
+ * refresh, not every time the tab is shown. On a first walk, folders appear as
+ * they are found.
  */
-export function useRemoteFolders(
-	active: boolean,
-	sources: readonly string[],
-	refreshes: number,
-) {
+export function useRemoteFolders(active: boolean, refreshes: number) {
 	const [folders, setFolders] = useState<NativeFolder[]>([]);
 	const [scanning, setScanning] = useState(false);
 	const [armed, setArmed] = useState(false);
@@ -66,19 +69,14 @@ export function useRemoteFolders(
 	useEffect(() => {
 		if (active) setArmed(true);
 	}, [active]);
-	// The shares load a moment after the app starts, and can be edited.
+	// The shares load a moment after the app starts, and can be added, edited or removed.
 	useEffect(() => subscribeShares(() => setShareTick((n) => n + 1)), []);
-
-	const key = `${sources.join("\n")}|${shareTick}|${refreshes}`;
 
 	useEffect(() => {
 		if (!armed) return;
 		let cancelled = false;
-		const usable = sources.filter((s) => {
-			const parsed = parseRemoteUri(s);
-			return parsed !== null && getShare(parsed.shareId) !== null;
-		});
-		if (usable.length === 0) {
+		const sources = listShares().map((share) => remoteUri(share.id));
+		if (sources.length === 0) {
 			have.current = false;
 			setFolders([]);
 			setScanning(false);
@@ -86,32 +84,51 @@ export function useRemoteFolders(
 		}
 		setScanning(true);
 		trimRemoteCache();
-		// First scan: show folders as they turn up. Later scans keep the old list until they finish.
-		const streaming = !have.current;
-		const found: NativeFolder[] = [];
 		(async () => {
-			for (const source of usable) {
+			// What the last walk found is there at once, if this is the first look.
+			if (!have.current) {
+				const saved = await getGalleryScans();
+				const known = sources.flatMap((s) => {
+					try {
+						return saved[s]
+							? (JSON.parse(saved[s]) as NativeFolder[])
+							: [];
+					} catch {
+						return [];
+					}
+				});
+				if (cancelled) return;
+				if (known.length > 0) {
+					have.current = true;
+					setFolders(known);
+				}
+			}
+			const streaming = !have.current;
+			const all: NativeFolder[] = [];
+			for (const source of sources) {
+				const found: NativeFolder[] = [];
 				await scanRemoteSource(
 					source,
 					(f) => {
 						if (cancelled) return;
 						found.push(f);
-						if (streaming) setFolders([...found]);
+						if (streaming) setFolders([...all, ...found]);
 					},
 					() => cancelled,
 				);
+				if (cancelled) return;
+				all.push(...found);
+				putGalleryScan(source, JSON.stringify(found)).catch(() => {});
 			}
-		})().finally(() => {
-			if (cancelled) return;
 			have.current = true;
-			setFolders(found);
-			setScanning(false);
+			setFolders(all);
+		})().finally(() => {
+			if (!cancelled) setScanning(false);
 		});
 		return () => {
 			cancelled = true;
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [armed, key]);
+	}, [armed, shareTick, refreshes]);
 
 	return { folders, scanning };
 }

@@ -131,12 +131,6 @@ export const ca: Messages = {
 	"gallery.byYear": "Anys",
 	"gallery.videoError": "Aquest vídeo no es pot reproduir.",
 	"gallery.close": "Tanca",
-	"gallery.addFolder": "Afegeix aquesta carpeta a la Galeria",
-	"gallery.removeFolder": "Treu aquesta carpeta de la Galeria",
-	"gallery.added":
-		"Afegida a la Galeria. Les fotos i vídeos d'aquesta carpeta i de les seves subcarpetes apareixeran a la pestanya Galeria.",
-	"gallery.included": "Aquesta carpeta ja forma part de la Galeria.",
-	"gallery.removeSource": "Treu «{name}» de la Galeria",
 	"gallery.loadError":
 		"No s'ha pogut obtenir aquest fitxer del recurs compartit.",
 

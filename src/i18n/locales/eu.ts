@@ -132,12 +132,6 @@ export const eu: Messages = {
 	"gallery.byYear": "Urteak",
 	"gallery.videoError": "Bideo hau ezin da erreproduzitu.",
 	"gallery.close": "Itxi",
-	"gallery.addFolder": "Gehitu karpeta hau Galeriara",
-	"gallery.removeFolder": "Kendu karpeta hau Galeriatik",
-	"gallery.added":
-		"Galeriara gehitu da. Karpeta honetako eta bere azpikarpetetako argazkiak eta bideoak Galeria fitxan agertuko dira.",
-	"gallery.included": "Karpeta hau dagoeneko Galeriaren parte da.",
-	"gallery.removeSource": "Kendu «{name}» Galeriatik",
 	"gallery.loadError":
 		"Ezin izan da fitxategi hau partekatutako baliabidetik lortu.",
 

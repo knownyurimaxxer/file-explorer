@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SettingsModal from "../components/SettingsModal";
 import TabBar, { TabId } from "../components/TabBar";
 import { useBrowser } from "../hooks/useBrowser";
-import { useGallerySources } from "../hooks/useGallerySources";
 import { useT } from "../i18n/I18nContext";
 import { requestLegacyReadAccess } from "../storage/fs";
 import { useTheme } from "../theme/ThemeContext";
@@ -38,7 +37,6 @@ export default function MainScreen({
 		settings.sortBy,
 		settings.sortDesc,
 	);
-	const gallerySources = useGallerySources();
 	const [tab, setTab] = useState<TabId>("files");
 	const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -109,14 +107,12 @@ export default function MainScreen({
 					accessAsked={settings.accessAsked}
 					onAccessAsked={onAccessAsked}
 					onOpenSettings={openSettings}
-					gallerySources={gallerySources}
 				/>
 			</View>
 			<View style={[s.pane, tab !== "gallery" && s.hidden]}>
 				<GalleryScreen
 					active={tab === "gallery" && !settingsOpen}
 					places={browser.places}
-					gallerySources={gallerySources}
 					showHidden={settings.showHidden}
 					onOpenSettings={openSettings}
 					onExit={() => setTab("files")}

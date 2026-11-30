@@ -131,12 +131,6 @@ export const pt: Messages = {
 	"gallery.byYear": "Anos",
 	"gallery.videoError": "Não é possível reproduzir este vídeo.",
 	"gallery.close": "Fechar",
-	"gallery.addFolder": "Adicionar esta pasta à Galeria",
-	"gallery.removeFolder": "Remover esta pasta da Galeria",
-	"gallery.added":
-		"Adicionada à Galeria. As fotografias e vídeos desta pasta e das suas subpastas aparecerão no separador Galeria.",
-	"gallery.included": "Esta pasta já faz parte da Galeria.",
-	"gallery.removeSource": "Remover «{name}» da Galeria",
 	"gallery.loadError": "Não foi possível obter este ficheiro da partilha.",
 
 	// sd card

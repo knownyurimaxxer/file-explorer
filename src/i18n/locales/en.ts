@@ -136,12 +136,6 @@ export const en = {
 	"gallery.byYear": "Years",
 	"gallery.videoError": "This video can't be played.",
 	"gallery.close": "Close",
-	"gallery.addFolder": "Add this folder to the Gallery",
-	"gallery.removeFolder": "Remove this folder from the Gallery",
-	"gallery.added":
-		"Added to the Gallery. The photos and videos in this folder and its subfolders will show up in the Gallery tab.",
-	"gallery.included": "This folder is already part of the Gallery.",
-	"gallery.removeSource": "Remove “{name}” from the Gallery",
 	"gallery.loadError": "Couldn't get this file from the share.",
 
 	// sd card

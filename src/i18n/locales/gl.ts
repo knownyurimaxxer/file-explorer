@@ -131,12 +131,6 @@ export const gl: Messages = {
 	"gallery.byYear": "Anos",
 	"gallery.videoError": "Este vídeo non se pode reproducir.",
 	"gallery.close": "Pechar",
-	"gallery.addFolder": "Engadir este cartafol á Galería",
-	"gallery.removeFolder": "Quitar este cartafol da Galería",
-	"gallery.added":
-		"Engadido á Galería. As fotos e vídeos deste cartafol e dos seus subcartafoles aparecerán na pestana Galería.",
-	"gallery.included": "Este cartafol xa forma parte da Galería.",
-	"gallery.removeSource": "Quitar «{name}» da Galería",
 	"gallery.loadError":
 		"Non se puido obter este ficheiro do recurso compartido.",
 

@@ -4,6 +4,7 @@
  * build that includes the module, not in Expo Go: `mediaAvailable()` says.
  */
 import { requireOptionalNativeModule } from "expo";
+import { nativeVolumes } from "./remote/native";
 import {
 	fileUriOfPath,
 	type MediaItem,
@@ -21,6 +22,8 @@ type NativeMedia = {
 type MediaIndex = {
 	folders(): Promise<NativeFolder[]>;
 	media(dirs: string[]): Promise<NativeMedia[]>;
+	scanFolders(roots: string[]): Promise<NativeFolder[]>;
+	listMedia(dirs: string[]): Promise<NativeMedia[]>;
 	videoThumbnail(path: string, size: number): Promise<string>;
 	forget(paths: string[]): Promise<void>;
 };
@@ -29,15 +32,49 @@ const nativeModule = requireOptionalNativeModule<MediaIndex>("MediaIndex");
 
 export const mediaAvailable = (): boolean => nativeModule !== null;
 
-/** Every folder with photos or videos in it, on every storage device. */
+/**
+ * Every folder with photos or videos in it, on every storage device. Android's
+ * media index knows most of them; a drive it hasn't indexed (a USB drive,
+ * sometimes an SD card) is looked through folder by folder instead.
+ */
 export async function loadFolders(): Promise<NativeFolder[]> {
-	return nativeModule ? await nativeModule.folders() : [];
+	if (!nativeModule) return [];
+	const indexed = await nativeModule.folders();
+	const roots = nativeVolumes()
+		.filter(
+			(v) =>
+				!v.primary &&
+				v.path &&
+				v.state.startsWith("mounted") &&
+				!indexed.some(
+					(f) => f.dir === v.path || f.dir.startsWith(`${v.path}/`),
+				),
+		)
+		.map((v) => v.path as string);
+	if (roots.length === 0) return indexed;
+	try {
+		return [...indexed, ...(await nativeModule.scanFolders(roots))];
+	} catch {
+		return indexed; /* the drive can't be read: the rest still shows */
+	}
 }
 
 /** The photos and videos directly inside these folders (unsorted). */
 export async function loadMedia(dirs: string[]): Promise<MediaItem[]> {
 	if (!nativeModule) return [];
-	const raw = await nativeModule.media(dirs);
+	let raw = await nativeModule.media(dirs);
+	// Folders the media index has nothing about (see loadFolders) are read directly.
+	const known = new Set(
+		raw.map((m) => m.path.slice(0, m.path.lastIndexOf("/"))),
+	);
+	const unknown = dirs.filter((d) => !known.has(d));
+	if (unknown.length > 0) {
+		try {
+			raw = [...raw, ...(await nativeModule.listMedia(unknown))];
+		} catch {
+			/* those folders can't be read */
+		}
+	}
 	return raw.map((m) => ({
 		uri: fileUriOfPath(m.path),
 		path: m.path,

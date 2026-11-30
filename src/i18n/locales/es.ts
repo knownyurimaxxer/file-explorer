@@ -131,12 +131,6 @@ export const es: Messages = {
 	"gallery.byYear": "Años",
 	"gallery.videoError": "Este vídeo no se puede reproducir.",
 	"gallery.close": "Cerrar",
-	"gallery.addFolder": "Añadir esta carpeta a la Galería",
-	"gallery.removeFolder": "Quitar esta carpeta de la Galería",
-	"gallery.added":
-		"Añadida a la Galería. Las fotos y vídeos de esta carpeta y sus subcarpetas aparecerán en la pestaña Galería.",
-	"gallery.included": "Esta carpeta ya forma parte de la Galería.",
-	"gallery.removeSource": "Quitar «{name}» de la Galería",
 	"gallery.loadError":
 		"No se pudo obtener este archivo del recurso compartido.",
 

@@ -19,7 +19,6 @@ import MediaViewer from "../components/MediaViewer";
 import OperationModal from "../components/OperationModal";
 import { INTERNAL_ROOT } from "../constants";
 import { useFileOps } from "../hooks/useFileOps";
-import type { GallerySources } from "../hooks/useGallerySources";
 import {
 	useHiddenGalleries,
 	useMediaFolders,
@@ -38,9 +37,7 @@ import {
 	type Gallery,
 	type MediaItem,
 } from "../utils/galleries";
-import { sourceOf } from "../utils/gallerySources";
-import { baseName } from "../utils/paths";
-import { isRemoteUri, parseRemoteUri } from "../utils/remote";
+import { isRemoteUri } from "../utils/remote";
 import { fsPath } from "../utils/volumes";
 
 type Props = {
@@ -48,8 +45,6 @@ type Props = {
 	active: boolean;
 	/** The storage devices (for their names). */
 	places: Place[];
-	/** The folders of shares that are part of the Gallery. */
-	gallerySources: GallerySources;
 	/** The "show hidden" setting: hidden galleries are listed (dimmed) when it is on. */
 	showHidden: boolean;
 	/** The settings button, in the same place as on the other tabs. */
@@ -64,7 +59,6 @@ const PAD = 12;
 export default function GalleryScreen({
 	active,
 	places,
-	gallerySources,
 	showHidden,
 	onOpenSettings,
 	onExit,
@@ -77,7 +71,7 @@ export default function GalleryScreen({
 
 	const local = useMediaFolders(active);
 	const [refreshes, setRefreshes] = useState(0);
-	const remote = useRemoteFolders(active, gallerySources.sources, refreshes);
+	const remote = useRemoteFolders(active, refreshes);
 	const { loaded, error } = local;
 	const folders = useMemo(
 		() => [...local.folders, ...remote.folders],
@@ -192,37 +186,14 @@ export default function GalleryScreen({
 		});
 	};
 
-	/** What to call a folder added to the Gallery: its own name, or the share's when it is the share's top. */
-	const sourceName = (source: string): string => {
-		const parsed = parseRemoteUri(source);
-		if (!parsed || parsed.path === "/")
-			return volumeLabel(`share:${parsed?.shareId ?? ""}`);
-		return baseName(source);
-	};
-
 	const onMenu = (g: Gallery) => {
 		feedback("action");
 		const isHidden = hidden.has(g.key);
-		// A folder of a share belongs to a folder added to the Gallery: that one can be taken out.
-		const source = isRemoteUri(g.dirs[0])
-			? sourceOf(gallerySources.sources, g.dirs[0])
-			: null;
 		Alert.alert(nameOf(g), undefined, [
 			{
 				text: isHidden ? t("gallery.unhide") : t("gallery.hide"),
 				onPress: () => setHidden(g.key, !isHidden),
 			},
-			...(source
-				? [
-						{
-							text: t("gallery.removeSource", {
-								name: sourceName(source),
-							}),
-							style: "destructive" as const,
-							onPress: () => gallerySources.remove(source),
-						},
-					]
-				: []),
 			{ text: t("common.cancel"), style: "cancel" },
 		]);
 	};
@@ -230,7 +201,8 @@ export default function GalleryScreen({
 	const cardWidth = (width - insets.left - insets.right - PAD * 3) / 2;
 
 	const empty = (() => {
-		if (!loaded)
+		// Still looking (the phone's storage, or a share that takes a while): not "nothing found" yet.
+		if (!loaded || (remote.scanning && galleries.length === 0))
 			return <Text style={s.emptyText}>{t("files.loading")}</Text>;
 		if (!mediaAvailable())
 			return <Text style={s.emptyText}>{t("gallery.unavailable")}</Text>;

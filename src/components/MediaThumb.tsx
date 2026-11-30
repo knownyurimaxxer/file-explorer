@@ -45,9 +45,11 @@ function MediaThumb({
 			{item.isVideo && (
 				<View style={styles.badge}>
 					<Ionicons name="play" size={11} color="#fff" />
-					<Text style={styles.badgeText}>
-						{formatDuration(item.duration)}
-					</Text>
+					{item.duration > 0 && (
+						<Text style={styles.badgeText}>
+							{formatDuration(item.duration)}
+						</Text>
+					)}
 				</View>
 			)}
 			{selected && <View style={styles.dim} pointerEvents="none" />}
