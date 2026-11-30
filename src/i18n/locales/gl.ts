@@ -134,6 +134,11 @@ export const gl: Messages = {
 	"gallery.loadError":
 		"Non se puido obter este ficheiro do recurso compartido.",
 
+	// choosing files for another app
+	"picker.title": "Escolle un ficheiro",
+	"picker.titleMany": "Escolle ficheiros",
+	"picker.done": "Feito ({n})",
+
 	// sd card
 	"sd.title": "Permitir o acceso á tarxeta SD",
 	"sd.body":

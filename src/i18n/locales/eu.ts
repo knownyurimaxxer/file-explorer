@@ -135,6 +135,11 @@ export const eu: Messages = {
 	"gallery.loadError":
 		"Ezin izan da fitxategi hau partekatutako baliabidetik lortu.",
 
+	// choosing files for another app
+	"picker.title": "Aukeratu fitxategi bat",
+	"picker.titleMany": "Aukeratu fitxategiak",
+	"picker.done": "Eginda ({n})",
+
 	// sd card
 	"sd.title": "Eman SD txartelera sartzeko baimena",
 	"sd.body":

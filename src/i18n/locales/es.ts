@@ -134,6 +134,11 @@ export const es: Messages = {
 	"gallery.loadError":
 		"No se pudo obtener este archivo del recurso compartido.",
 
+	// choosing files for another app
+	"picker.title": "Elige un archivo",
+	"picker.titleMany": "Elige archivos",
+	"picker.done": "Listo ({n})",
+
 	// sd card
 	"sd.title": "Permitir acceso a la tarjeta SD",
 	"sd.body":

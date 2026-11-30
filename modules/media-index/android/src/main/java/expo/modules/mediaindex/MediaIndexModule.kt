@@ -2,6 +2,11 @@ package expo.modules.mediaindex
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.provider.MediaStore
@@ -106,6 +111,9 @@ class MediaIndexModule : Module() {
 
     // A small picture of a video's first moments, saved in the cache. Returns its path.
     AsyncFunction("videoThumbnail") { path: String, size: Int -> videoThumbnail(path, size) }
+
+    // The same for a photo: a small copy (decoded already shrunk, turned the right way up), saved in the cache.
+    AsyncFunction("imageThumbnail") { path: String, size: Int -> imageThumbnail(path, size) }
 
     // For storage Android hasn't indexed (a USB drive, sometimes an SD card): walks the folders itself.
     // Same answer as "folders", for every folder below `roots` that directly holds photos or videos.
@@ -234,6 +242,62 @@ class MediaIndexModule : Module() {
         each(path, date, c.getLong(4), if (video) c.getLong(5) else 0L)
       }
     }
+  }
+
+  private fun imageThumbnail(path: String, size: Int): String {
+    val source = File(path)
+    val dir = File(context.cacheDir, "image-thumbs").apply { mkdirs() }
+    val name = "${path.hashCode().toUInt()}_${source.lastModified()}_${source.length()}_$size.jpg"
+    val out = File(dir, name)
+    if (out.exists() && out.length() > 0) return out.absolutePath
+
+    // Read only the size first, then decode at the smallest scale that is still big enough:
+    // a 12-megapixel photo is never fully loaded just to draw a small square.
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("Not a picture")
+    var sample = 1
+    while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= size) sample *= 2
+    val decoded =
+      BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+        ?: throw IOException("The picture can't be read")
+
+    val matrix = Matrix()
+    when (
+      runCatching {
+          ExifInterface(path)
+            .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        }
+        .getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+    ) {
+      ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+      ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+      ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+      ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+      ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+      ExifInterface.ORIENTATION_TRANSPOSE -> {
+        matrix.postRotate(90f)
+        matrix.postScale(-1f, 1f)
+      }
+      ExifInterface.ORIENTATION_TRANSVERSE -> {
+        matrix.postRotate(270f)
+        matrix.postScale(-1f, 1f)
+      }
+    }
+    val scale = size.toFloat() / max(decoded.width, decoded.height)
+    if (scale < 1f) matrix.postScale(scale, scale)
+    var bitmap = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+    if (bitmap.hasAlpha()) {
+      // JPEG has no see-through parts: put the picture on white.
+      val flat = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+      Canvas(flat).apply {
+        drawColor(Color.WHITE)
+        drawBitmap(bitmap, 0f, 0f, null)
+      }
+      bitmap = flat
+    }
+    FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 82, it) }
+    return out.absolutePath
   }
 
   private fun videoThumbnail(path: String, size: Int): String {

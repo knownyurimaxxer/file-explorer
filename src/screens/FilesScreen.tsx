@@ -43,11 +43,14 @@ import {
 	type OpenResult,
 } from "../storage/fs";
 import { INTERNAL_ROOT } from "../constants";
+import type { OpItem } from "../storage/operations";
 import { downloadForOpen } from "../storage/remote/api";
 import { listShares, removeShare } from "../storage/shares";
 import { useTheme } from "../theme/ThemeContext";
 import type { Entry, Place, SearchHit, Theme } from "../types";
 import { feedback } from "../utils/feedback";
+import { matchesMime } from "../utils/externalIntent";
+import { mimeOf } from "../utils/fileTypes";
 import { formatCount, readableOn } from "../utils/format";
 import { crumbsBelow, isInside, relativePath, sameUri } from "../utils/paths";
 import { isRemoteUri, remoteUri, type Share } from "../utils/remote";
@@ -66,6 +69,18 @@ type Props = {
 	accessAsked: boolean;
 	onAccessAsked: () => void;
 	onOpenSettings: () => void;
+	/** Another app asked for files: tapping a file chooses it (instead of opening it). */
+	picker?: PickerMode | null;
+};
+
+/** The Files tab while another app is waiting for the person to choose files. */
+export type PickerMode = {
+	/** What the app accepts ("image/*", "application/pdf"); empty = anything. */
+	mimeTypes: string[];
+	multiple: boolean;
+	/** The files chosen. */
+	onDone: (items: OpItem[]) => void;
+	onCancel: () => void;
 };
 
 const COLUMN_MIN_WIDTH = 360;
@@ -81,6 +96,7 @@ export default function FilesScreen({
 	accessAsked,
 	onAccessAsked,
 	onOpenSettings,
+	picker = null,
 }: Props) {
 	const theme = useTheme();
 	const { t, locale } = useI18n();
@@ -108,6 +124,15 @@ export default function FilesScreen({
 	// Searching walks folders of the phone; on a share it only filters the folder shown.
 	const search = useFileSearch(uri, remoteHere ? "" : query, showHidden);
 	const searching = search.active;
+	// Files ticked while choosing several for another app.
+	const [picked, setPicked] = useState<ReadonlyMap<string, OpItem>>(
+		new Map(),
+	);
+	const pickMode = picker !== null;
+	const pickMulti = pickMode && picker.multiple;
+	useEffect(() => {
+		if (!pickMode) setPicked(new Map());
+	}, [pickMode]);
 	const selection = useSelection();
 	const { clear: clearSelection, toggle: toggleSelected } = selection;
 	const { selecting } = selection;
@@ -163,13 +188,36 @@ export default function FilesScreen({
 				goUp();
 				return true;
 			}
+			// At the top while choosing files for another app: nothing was chosen.
+			if (picker) {
+				picker.onCancel();
+				return true;
+			}
 			return false;
 		});
 		return () => sub.remove();
-	}, [active, selecting, clearSelection, query, canGoUp, goUp]);
+	}, [active, selecting, clearSelection, query, canGoUp, goUp, picker]);
 
 	const onPressEntry = useCallback(
 		async (entry: Entry) => {
+			if (picker) {
+				if (entry.isDirectory) {
+					feedback("folder");
+					openFolder(entry.uri);
+				} else if (picker.multiple) {
+					feedback("action");
+					setPicked((prev) => {
+						const next = new Map(prev);
+						if (next.has(entry.uri)) next.delete(entry.uri);
+						else next.set(entry.uri, entry);
+						return next;
+					});
+				} else {
+					feedback("action");
+					picker.onDone([entry]);
+				}
+				return;
+			}
 			if (selecting) {
 				feedback("action");
 				toggleSelected(entry);
@@ -210,16 +258,17 @@ export default function FilesScreen({
 				);
 			}
 		},
-		[selecting, toggleSelected, openFolder, t],
+		[selecting, toggleSelected, openFolder, t, picker],
 	);
 
 	// Holding a row starts selecting with it; while selecting it ticks or unticks it.
 	const onLongPressEntry = useCallback(
 		(entry: Entry) => {
+			if (picker) return; // choosing files: nothing to copy, move or delete here
 			feedback("action");
 			toggleSelected(entry);
 		},
-		[toggleSelected],
+		[toggleSelected, picker],
 	);
 
 	const onAllowAccess = () => {
@@ -281,7 +330,15 @@ export default function FilesScreen({
 		remoteHere && typed
 			? entries.filter((e) => e.name.toLowerCase().includes(typed))
 			: entries;
-	const data: (Entry | SearchHit)[] = searching ? search.results : shown;
+	const listed: (Entry | SearchHit)[] = searching ? search.results : shown;
+	// Choosing files: folders stay (to go through), files only if the asking app accepts them.
+	const data: (Entry | SearchHit)[] = picker
+		? listed.filter(
+				(e) =>
+					e.isDirectory ||
+					matchesMime(picker.mimeTypes, mimeOf(e.name)),
+			)
+		: listed;
 	const allSelected =
 		data.length > 0 && data.every((e) => selection.items.has(e.uri));
 
@@ -299,8 +356,16 @@ export default function FilesScreen({
 						}
 						onPress={onPressEntry}
 						onLongPress={onLongPressEntry}
-						selecting={selecting}
-						selected={selection.items.has(item.uri)}
+						selecting={
+							pickMode
+								? pickMulti && !item.isDirectory
+								: selecting
+						}
+						selected={
+							pickMode
+								? picked.has(item.uri)
+								: selection.items.has(item.uri)
+						}
 					/>
 				</View>
 			);
@@ -312,6 +377,9 @@ export default function FilesScreen({
 			onLongPressEntry,
 			selecting,
 			selection.items,
+			pickMode,
+			pickMulti,
+			picked,
 			s,
 		],
 	);
@@ -393,6 +461,48 @@ export default function FilesScreen({
 				>
 					<Text style={s.bannerText}>{t("files.accessBanner")}</Text>
 				</Pressable>
+			)}
+
+			{picker && (
+				<View style={s.pickBanner}>
+					<Text style={s.pickTitle} numberOfLines={1}>
+						{picker.multiple
+							? t("picker.titleMany")
+							: t("picker.title")}
+					</Text>
+					<Pressable
+						accessibilityRole="button"
+						onPress={() => {
+							feedback("up");
+							picker.onCancel();
+						}}
+						style={s.pickButton}
+					>
+						<Text style={s.pickButtonText}>
+							{t("common.cancel")}
+						</Text>
+					</Pressable>
+					{picker.multiple && (
+						<Pressable
+							accessibilityRole="button"
+							disabled={picked.size === 0}
+							onPress={() => {
+								feedback("action");
+								picker.onDone([...picked.values()]);
+							}}
+							style={[
+								s.pickDone,
+								picked.size === 0 && { opacity: 0.4 },
+							]}
+						>
+							<Text style={s.pickDoneText}>
+								{t("picker.done", {
+									n: formatCount(picked.size, locale),
+								})}
+							</Text>
+						</Pressable>
+					)}
+				</View>
 			)}
 
 			{selecting ? (
@@ -687,6 +797,37 @@ const makeStyles = (t: Theme) =>
 			paddingHorizontal: 14,
 		},
 		bannerText: { color: "#FFFFFF", fontWeight: "600", fontSize: 13 },
+		pickBanner: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 8,
+			paddingHorizontal: 14,
+			paddingVertical: 8,
+			backgroundColor: t.card,
+		},
+		pickTitle: {
+			flex: 1,
+			color: readableOn(t.card),
+			fontSize: 16,
+			fontWeight: "700",
+		},
+		pickButton: { paddingHorizontal: 10, paddingVertical: 8 },
+		pickButtonText: {
+			color: readableOn(t.card),
+			fontWeight: "600",
+			fontSize: 14,
+		},
+		pickDone: {
+			backgroundColor: t.accent,
+			borderRadius: 18,
+			paddingHorizontal: 16,
+			paddingVertical: 8,
+		},
+		pickDoneText: {
+			color: readableOn(t.accent),
+			fontWeight: "700",
+			fontSize: 14,
+		},
 		searchRow: {
 			flexDirection: "row",
 			alignItems: "center",

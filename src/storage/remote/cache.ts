@@ -114,3 +114,30 @@ export function trimRemoteCache(maxBytes = MAX_BYTES): void {
 		/* nothing to trim */
 	}
 }
+
+/**
+ * A file of a share on the phone under its own name, to hand to another app
+ * that asked for it (a picked file shows its name there, so the cache's
+ * numbered names won't do). Fetched again each time, so it is never out of date.
+ */
+export async function downloadForPick(
+	uri: string,
+	name: string,
+): Promise<string> {
+	const dir = new Directory(Paths.cache, "remote-pick", hash(uri));
+	if (dir.exists) dir.delete();
+	dir.create({ intermediates: true });
+	const file = new File(dir, name);
+	await downloadRemote(uri, file.uri);
+	return file.uri;
+}
+
+/** Removes what earlier picks left (they are only needed while the asking app reads them). */
+export function clearPickedFiles(): void {
+	try {
+		const dir = new Directory(Paths.cache, "remote-pick");
+		if (dir.exists) dir.delete();
+	} catch {
+		/* nothing to clear */
+	}
+}
