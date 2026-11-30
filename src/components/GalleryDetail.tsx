@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	BackHandler,
@@ -44,6 +44,9 @@ type Props = {
 };
 
 const GAP = 2;
+/** Every header and every row has a height known beforehand: the list never has to measure them while it scrolls. */
+const HEADER_HEIGHT = 44;
+
 const GRANULARITIES: {
 	id: Granularity;
 	label: "gallery.byDay" | "gallery.byMonth" | "gallery.byYear";
@@ -59,6 +62,79 @@ const asOpItem = (m: MediaItem): OpItem => ({
 	isDirectory: false,
 });
 
+type HeaderProps = {
+	title: string;
+	count: number;
+	left: number;
+	styles: Styles;
+};
+
+/** The title of a day, a month or a year, with how many items it holds. */
+const DateHeader = memo(function DateHeader({
+	title,
+	count,
+	left,
+	styles: s,
+}: HeaderProps) {
+	return (
+		<View style={[s.header, { paddingLeft: left + 14 }]}>
+			<Text style={s.headerTitle} numberOfLines={1}>
+				{title}
+			</Text>
+			<Text style={s.headerCount}>{count}</Text>
+		</View>
+	);
+});
+
+type RowProps = {
+	items: readonly MediaItem[];
+	first: number;
+	count: number;
+	size: number;
+	left: number;
+	selecting: boolean;
+	selected: ReadonlyMap<string, OpItem>;
+	onPress: (item: MediaItem) => void;
+	onLongPress: (item: MediaItem) => void;
+};
+
+/** One row of squares. Redrawn only when its own props change, not on every scroll step. */
+const GalleryRow = memo(function GalleryRow({
+	items,
+	first,
+	count,
+	size,
+	left,
+	selecting,
+	selected,
+	onPress,
+	onLongPress,
+}: RowProps) {
+	return (
+		<View
+			style={{
+				height: size + GAP,
+				flexDirection: "row",
+				alignItems: "flex-start",
+				gap: GAP,
+				paddingLeft: left,
+			}}
+		>
+			{items.slice(first, first + count).map((media) => (
+				<MediaThumb
+					key={media.path}
+					item={media}
+					size={size}
+					selecting={selecting}
+					selected={selected.has(media.uri)}
+					onPress={onPress}
+					onLongPress={onLongPress}
+				/>
+			))}
+		</View>
+	);
+});
+
 /** Inside a gallery: everything it holds, grouped by the day, the month or the year. Holding a picture selects, to delete several at once. */
 export default function GalleryDetail({
 	gallery,
@@ -72,7 +148,7 @@ export default function GalleryDetail({
 	const theme = useTheme();
 	const { t, locale } = useI18n();
 	const insets = useSafeAreaInsets();
-	const { width } = useWindowDimensions();
+	const { width, height } = useWindowDimensions();
 	const s = useMemo(() => makeStyles(theme), [theme]);
 	const onBg = readableOn(theme.background);
 	const [granularity, setGranularity] = useState<Granularity>("day");
@@ -83,6 +159,10 @@ export default function GalleryDetail({
 		gallery.dirs,
 		`${gallery.count}:${gallery.newest}:${reloadKey}`,
 	);
+
+	// The parent makes a new onOpen every time it draws; the squares must not follow it.
+	const openRef = useRef(onOpen);
+	openRef.current = onOpen;
 
 	// The back button ends the selection first.
 	useEffect(() => {
@@ -97,13 +177,26 @@ export default function GalleryDetail({
 	const usable = width - insets.left - insets.right;
 	const columns = Math.max(3, Math.floor(usable / 118));
 	const size = (usable - GAP * (columns - 1)) / columns;
+	const rowHeight = size + GAP;
 
 	const { rows, headers } = useMemo(
 		() => buildTimeline(items, granularity, columns),
 		[items, granularity, columns],
 	);
 
-	const dateTitle = (ms: number): string => {
+	// Where each row starts, so the list can place any of them without measuring the ones before.
+	const offsets = useMemo(() => {
+		const out: number[] = [];
+		let y = 0;
+		for (const row of rows) {
+			out.push(y);
+			y += row.type === "header" ? HEADER_HEIGHT : rowHeight;
+		}
+		return out;
+	}, [rows, rowHeight]);
+
+	// One formatter for the whole list (making one per title is slow).
+	const formatter = useMemo(() => {
 		const options: Intl.DateTimeFormatOptions =
 			granularity === "day"
 				? {
@@ -116,53 +209,69 @@ export default function GalleryDetail({
 					? { month: "long", year: "numeric" }
 					: { year: "numeric" };
 		try {
-			return new Date(ms).toLocaleDateString(locale, options);
+			return new Intl.DateTimeFormat(locale, options);
 		} catch {
-			return new Date(ms).toLocaleDateString(undefined, options);
+			return new Intl.DateTimeFormat(undefined, options);
 		}
-	};
+	}, [locale, granularity]);
 
 	const allSelected =
 		items.length > 0 && items.every((m) => selection.items.has(m.uri));
 
-	const renderRow = ({ item: row }: { item: TimelineRow }) => {
-		if (row.type === "header") {
-			return (
-				<View style={[s.header, { paddingLeft: insets.left + 12 }]}>
-					<Text style={s.headerTitle}>{dateTitle(row.ms)}</Text>
-					<Text style={s.headerCount}>{row.count}</Text>
-				</View>
-			);
-		}
-		return (
-			<View style={[s.row, { paddingLeft: insets.left }]}>
-				{items
-					.slice(row.first, row.first + row.count)
-					.map((media, k) => (
-						<MediaThumb
-							key={media.path}
-							item={media}
-							size={size}
-							selecting={selecting}
-							selected={selection.items.has(media.uri)}
-							onPress={() => {
-								if (selecting) {
-									feedback("action");
-									toggle(asOpItem(media));
-								} else {
-									feedback("file");
-									onOpen(items, row.first + k);
-								}
-							}}
-							onLongPress={() => {
-								feedback("action");
-								toggle(asOpItem(media));
-							}}
-						/>
-					))}
-			</View>
-		);
-	};
+	const onThumbPress = useCallback(
+		(media: MediaItem) => {
+			if (selecting) {
+				feedback("action");
+				toggle(asOpItem(media));
+			} else {
+				feedback("file");
+				openRef.current(items, items.indexOf(media));
+			}
+		},
+		[selecting, toggle, items],
+	);
+	const onThumbLongPress = useCallback(
+		(media: MediaItem) => {
+			feedback("action");
+			toggle(asOpItem(media));
+		},
+		[toggle],
+	);
+
+	const renderRow = useCallback(
+		({ item: row }: { item: TimelineRow }) =>
+			row.type === "header" ? (
+				<DateHeader
+					title={formatter.format(row.ms)}
+					count={row.count}
+					left={insets.left}
+					styles={s}
+				/>
+			) : (
+				<GalleryRow
+					items={items}
+					first={row.first}
+					count={row.count}
+					size={size}
+					left={insets.left}
+					selecting={selecting}
+					selected={selection.items}
+					onPress={onThumbPress}
+					onLongPress={onThumbLongPress}
+				/>
+			),
+		[
+			formatter,
+			insets.left,
+			s,
+			items,
+			size,
+			selecting,
+			selection.items,
+			onThumbPress,
+			onThumbLongPress,
+		],
+	);
 
 	return (
 		<View style={s.root}>
@@ -235,10 +344,21 @@ export default function GalleryDetail({
 					extraData={selection.items}
 					keyExtractor={(r) => r.key}
 					renderItem={renderRow}
+					getItemLayout={(_, index) => ({
+						length:
+							rows[index].type === "header"
+								? HEADER_HEIGHT
+								: rowHeight,
+						offset: offsets[index],
+						index,
+					})}
 					stickyHeaderIndices={headers}
-					initialNumToRender={12}
-					windowSize={9}
-					removeClippedSubviews
+					initialNumToRender={Math.ceil(height / rowHeight) + 2}
+					maxToRenderPerBatch={8}
+					updateCellsBatchingPeriod={50}
+					windowSize={7}
+					// Not removeClippedSubviews: with sticky headers it makes rows and headers blink on Android.
+					removeClippedSubviews={false}
 					contentContainerStyle={{ paddingBottom: 16 }}
 				/>
 			)}
@@ -253,6 +373,8 @@ export default function GalleryDetail({
 		</View>
 	);
 }
+
+type Styles = ReturnType<typeof makeStyles>;
 
 const makeStyles = (t: Theme) =>
 	StyleSheet.create({
@@ -298,14 +420,15 @@ const makeStyles = (t: Theme) =>
 		segmentText: { color: t.accent, fontWeight: "700", fontSize: 13 },
 		segmentTextOn: { color: readableOn(t.accent) },
 		header: {
+			height: HEADER_HEIGHT,
 			flexDirection: "row",
-			alignItems: "baseline",
+			alignItems: "center",
 			justifyContent: "space-between",
-			paddingRight: 12,
-			paddingVertical: 8,
+			paddingRight: 14,
 			backgroundColor: t.background,
 		},
 		headerTitle: {
+			flex: 1,
 			color: readableOn(t.background),
 			fontSize: 15,
 			fontWeight: "700",
@@ -316,5 +439,4 @@ const makeStyles = (t: Theme) =>
 			opacity: 0.6,
 			fontSize: 13,
 		},
-		row: { flexDirection: "row", gap: GAP, marginBottom: GAP },
 	});

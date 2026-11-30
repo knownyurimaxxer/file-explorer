@@ -12,8 +12,9 @@ type Props = {
 	/** Items are being selected: every square shows a tick circle. */
 	selecting?: boolean;
 	selected?: boolean;
-	onPress: () => void;
-	onLongPress?: () => void;
+	/** The same two functions for every square (so a square isn't redrawn for nothing): they get the item. */
+	onPress: (item: MediaItem) => void;
+	onLongPress?: (item: MediaItem) => void;
 };
 
 /** One square of the grid: the picture, and for a video a play mark with its length. */
@@ -31,8 +32,8 @@ function MediaThumb({
 			accessibilityRole="imagebutton"
 			accessibilityLabel={item.name}
 			accessibilityState={{ selected }}
-			onPress={onPress}
-			onLongPress={onLongPress}
+			onPress={() => onPress(item)}
+			onLongPress={onLongPress ? () => onLongPress(item) : undefined}
 			style={{ width: size, height: size }}
 		>
 			<MediaImage

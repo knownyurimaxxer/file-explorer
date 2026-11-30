@@ -25,6 +25,7 @@ type MediaIndex = {
 	scanFolders(roots: string[]): Promise<NativeFolder[]>;
 	listMedia(dirs: string[]): Promise<NativeMedia[]>;
 	videoThumbnail(path: string, size: number): Promise<string>;
+	imageThumbnail(path: string, size: number): Promise<string>;
 	forget(paths: string[]): Promise<void>;
 };
 
@@ -86,39 +87,23 @@ export async function loadMedia(dirs: string[]): Promise<MediaItem[]> {
 	}));
 }
 
-const THUMB_SIZE = 320;
-const thumbs = new Map<string, Promise<string | null>>();
-const waiting: (() => void)[] = [];
-let running = 0;
-const MAX_AT_ONCE = 2;
-
-function nextThumb() {
-	while (running < MAX_AT_ONCE && waiting.length > 0) waiting.shift()?.();
-}
+/** The side of the small pictures made for the grids, in pixels (big enough for a card on a dense screen). */
+const THUMB_SIZE = 400;
 
 /**
- * A picture for a video, as a file:// address (null if it can't be made).
- * Made two at a time and remembered, so a long grid of videos stays smooth.
+ * A small copy of a photo or the first moments of a video, saved on the phone
+ * (made once), as a file:// address. Throws if it can't be made. Use it through
+ * the queue in thumbs.ts, so that only a few are made at a time.
  */
-export function videoThumbnail(path: string): Promise<string | null> {
-	const known = thumbs.get(path);
-	if (known) return known;
-	const made = new Promise<string | null>((resolve) => {
-		waiting.push(() => {
-			running++;
-			nativeModule
-				?.videoThumbnail(path, THUMB_SIZE)
-				.then((p) => resolve(fileUriOfPath(p)))
-				.catch(() => resolve(null))
-				.finally(() => {
-					running--;
-					nextThumb();
-				});
-		});
-		nextThumb();
-	});
-	thumbs.set(path, made);
-	return made;
+export async function localThumbnail(
+	path: string,
+	isVideo: boolean,
+): Promise<string> {
+	if (!nativeModule) throw new Error("No media module");
+	const made = isVideo
+		? await nativeModule.videoThumbnail(path, THUMB_SIZE)
+		: await nativeModule.imageThumbnail(path, THUMB_SIZE);
+	return fileUriOfPath(made);
 }
 
 /**
