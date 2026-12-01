@@ -139,6 +139,56 @@ export const es: Messages = {
 	"picker.titleMany": "Elige archivos",
 	"picker.done": "Listo ({n})",
 
+	// auto upload to a network share
+	"backup.section": "Subida automática",
+	"backup.row": "Subida automática a un recurso de red",
+	"backup.rowHint":
+		"Mueve las fotos y vídeos antiguos de las carpetas que elijas a una carpeta de un recurso de red, según un horario.",
+	"backup.rowNoShares":
+		"Añade primero un recurso de red (el chip + de la pestaña Archivos). Después podrás vincular carpetas aquí.",
+	"backup.rowOn": "{day} a las {time} · {n} vinculadas",
+	"backup.title": "Subida automática",
+	"backup.intro":
+		"Las fotos y vídeos de las carpetas vinculadas con más antigüedad que el tiempo indicado se mueven al recurso: se suben, se comprueban y se borran del teléfono. La Galería muestra cada pareja vinculada como una sola galería.",
+	"backup.enable": "Activar la subida automática",
+	"backup.enableNeedsLink": "Vincula antes al menos una carpeta.",
+	"backup.linked": "Carpetas vinculadas",
+	"backup.noLinked": "Aún no hay carpetas vinculadas.",
+	"backup.link": "Vincular una carpeta",
+	"backup.unlink": "Desvincular",
+	"backup.unlinkBody": "«{name}» dejará de subirse. No se borra nada.",
+	"backup.schedule": "Horario",
+	"backup.day": "Día",
+	"backup.time": "Hora",
+	"backup.minAge": "Solo archivos con más de (horas)",
+	"backup.minAgeHint":
+		"Los archivos más recientes se quedan en el teléfono hasta alcanzar esta antigüedad.",
+	"backup.network": "Red",
+	"backup.cellular": "Usar también datos móviles",
+	"backup.cellularHint": "Desactivado: solo funciona con Wi-Fi.",
+	"backup.status": "Última ejecución",
+	"backup.never": "Aún no se ha ejecutado.",
+	"backup.lastRun": "{when}: {n} movidos, {failed} con error",
+	"backup.running": "Ejecutándose ahora…",
+	"backup.queued": "Esperando para empezar (necesita la red que permitiste)…",
+	"backup.runNow": "Ejecutar ahora",
+	"backup.runNowHint": "Se ejecuta una vez, en cuanto la red lo permita.",
+	"backup.next": "Próxima ejecución: {when}",
+	"backup.noAccess":
+		"Necesita «Acceso a todos los archivos» para borrar las copias del teléfono. Permítelo en los ajustes del teléfono.",
+	"backup.errorMsg": "Problema: {detail}",
+	"backup.stopped":
+		"La última ejecución se detuvo antes de terminar; continuará la próxima vez.",
+	"backup.pickLocal": "Elige una carpeta del teléfono",
+	"backup.pickRemote": "Elige una carpeta del recurso",
+	"backup.pickRemoteUse": "Usar esta carpeta",
+	"backup.pickShares": "Recursos de red",
+	"backup.pickEmpty": "No hay carpetas aquí.",
+	"backup.pickError": "No se puede leer esta carpeta.",
+	"backup.noGalleries": "No se encontraron galerías en el teléfono.",
+	"backup.notificationTitle": "Subida automática",
+	"backup.notificationText": "Moviendo fotos y vídeos al recurso de red",
+
 	// sd card
 	"sd.title": "Permitir acceso a la tarjeta SD",
 	"sd.body":

@@ -24,6 +24,7 @@ import {
 	useMediaFolders,
 	useRemoteFolders,
 } from "../hooks/useGallery";
+import type { Backup } from "../hooks/useBackup";
 import { useI18n } from "../i18n/I18nContext";
 import { needsAllFilesAccess, openAllFilesAccessSettings } from "../storage/fs";
 import { forgetMedia, mediaAvailable } from "../storage/media";
@@ -47,6 +48,8 @@ type Props = {
 	places: Place[];
 	/** The "show hidden" setting: hidden galleries are listed (dimmed) when it is on. */
 	showHidden: boolean;
+	/** Auto upload: its linked galleries are shown merged with their folder on the share. */
+	backup: Backup;
 	/** The settings button, in the same place as on the other tabs. */
 	onOpenSettings: () => void;
 	/** Back from the list of galleries: go to the Files tab. */
@@ -60,6 +63,7 @@ export default function GalleryScreen({
 	active,
 	places,
 	showHidden,
+	backup,
 	onOpenSettings,
 	onExit,
 }: Props) {
@@ -102,9 +106,14 @@ export default function GalleryScreen({
 	);
 
 	const galleries = useMemo(
-		() => buildGalleries(folders, volumeLabel),
-		[folders, volumeLabel],
+		() => buildGalleries(folders, volumeLabel, backup.config.pairings),
+		[folders, volumeLabel, backup.config.pairings],
 	);
+	// The setup of auto upload works from the folders of each linked gallery: keep them current.
+	const refreshFolders = backup.refreshFolders;
+	useEffect(() => {
+		if (loaded) refreshFolders(galleries);
+	}, [loaded, galleries, refreshFolders]);
 	const shown = useMemo(
 		() =>
 			showHidden

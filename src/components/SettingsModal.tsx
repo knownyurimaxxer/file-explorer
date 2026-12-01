@@ -30,11 +30,14 @@ import {
 } from "../i18n";
 import { useI18n } from "../i18n/I18nContext";
 import { useTheme } from "../theme/ThemeContext";
-import { Settings, Theme, UpdateSetting } from "../types";
+import { Place, Settings, Theme, UpdateSetting } from "../types";
 import { feedback } from "../utils/feedback";
 import { readableOn } from "../utils/format";
 import { playHaptic, previewStrength } from "../utils/haptics";
 import { exportTheme } from "../utils/themeIO";
+import type { Backup } from "../hooks/useBackup";
+import { useShareCount } from "../hooks/useBackup";
+import BackupModal from "./BackupModal";
 import ColorPicker from "./ColorPicker";
 import StepSlider from "./StepSlider";
 import ThemeImportModal from "./ThemeImportModal";
@@ -45,6 +48,10 @@ type Props = {
 	update: UpdateSetting;
 	/** Puts every setting back to its default. */
 	onResetAll: () => void;
+	/** Auto upload to a network share. */
+	backup: Backup;
+	/** The storage devices (for their names, when choosing a folder to link). */
+	places: Place[];
 	onClose: () => void;
 };
 
@@ -88,11 +95,15 @@ export default function SettingsModal({
 	settings,
 	update,
 	onResetAll,
+	backup,
+	places,
 	onClose,
 }: Props) {
 	const theme = useTheme();
 	const insets = useSafeAreaInsets(); // known from the first frame (see App)
-	const { t, systemLanguage } = useI18n();
+	const { t, locale, systemLanguage } = useI18n();
+	const shareCount = useShareCount();
+	const [backupOpen, setBackupOpen] = useState(false);
 	const s = useMemo(() => makeStyles(theme), [theme]);
 	const roles = Object.keys(SWATCHES) as (keyof Theme)[];
 	const [languagesOpen, setLanguagesOpen] = useState(false);
@@ -276,6 +287,75 @@ export default function SettingsModal({
 							}}
 						/>
 					</View>
+
+					{/* auto upload: needs a network share, so without one it is shown but greyed out, with the reason */}
+					<Text style={[s.section, { marginTop: 24 }]}>
+						{t("backup.section")}
+					</Text>
+					<View style={s.langCard}>
+						<Pressable
+							accessibilityRole="button"
+							accessibilityState={{ disabled: shareCount === 0 }}
+							disabled={shareCount === 0}
+							onPress={() => {
+								feedback("settings");
+								setBackupOpen(true);
+							}}
+							style={({ pressed }) => [
+								s.langRow,
+								shareCount === 0 && { opacity: 0.5 },
+								pressed && shareCount > 0 && s.langPressed,
+							]}
+						>
+							<View style={{ flex: 1, paddingRight: 8 }}>
+								<Text style={s.rowTitle}>
+									{t("backup.row")}
+								</Text>
+								<Text style={s.rowHint}>
+									{shareCount === 0
+										? t("backup.rowNoShares")
+										: backup.config.enabled &&
+											  backup.config.pairings.length > 0
+											? t("backup.rowOn", {
+													day: new Intl.DateTimeFormat(
+														locale,
+														{
+															weekday: "long",
+														},
+													).format(
+														new Date(
+															2024,
+															0,
+															backup.config
+																.weekday,
+														),
+													),
+													time: `${String(backup.config.hour).padStart(2, "0")}:00`,
+													n: String(
+														backup.config.pairings
+															.length,
+													),
+												})
+											: t("backup.rowHint")}
+								</Text>
+							</View>
+							<Ionicons
+								name={
+									shareCount === 0
+										? "lock-closed-outline"
+										: "chevron-forward"
+								}
+								size={22}
+								color={theme.text}
+							/>
+						</Pressable>
+					</View>
+					<BackupModal
+						visible={backupOpen}
+						onClose={() => setBackupOpen(false)}
+						backup={backup}
+						places={places}
+					/>
 
 					{/* haptics: one master switch; once on, a closed list of per-trigger switches */}
 					<Text style={[s.section, { marginTop: 24 }]}>

@@ -139,6 +139,58 @@ export const ca: Messages = {
 	"picker.titleMany": "Tria fitxers",
 	"picker.done": "Fet ({n})",
 
+	// auto upload to a network share
+	"backup.section": "Pujada automàtica",
+	"backup.row": "Pujada automàtica a un recurs de xarxa",
+	"backup.rowHint":
+		"Mou les fotos i vídeos antics de les carpetes que triïs a una carpeta d'un recurs de xarxa, segons un horari.",
+	"backup.rowNoShares":
+		"Afegeix primer un recurs de xarxa (el xip + de la pestanya Fitxers). Després podràs vincular carpetes aquí.",
+	"backup.rowOn": "{day} a les {time} · {n} vinculades",
+	"backup.title": "Pujada automàtica",
+	"backup.intro":
+		"Les fotos i vídeos de les carpetes vinculades amb més antiguitat que el temps indicat es mouen al recurs: es pugen, es comproven i s'esborren del telèfon. La Galeria mostra cada parella vinculada com una sola galeria.",
+	"backup.enable": "Activa la pujada automàtica",
+	"backup.enableNeedsLink": "Vincula abans almenys una carpeta.",
+	"backup.linked": "Carpetes vinculades",
+	"backup.noLinked": "Encara no hi ha carpetes vinculades.",
+	"backup.link": "Vincula una carpeta",
+	"backup.unlink": "Desvincula",
+	"backup.unlinkBody": "«{name}» deixarà de pujar-se. No s'esborra res.",
+	"backup.schedule": "Horari",
+	"backup.day": "Dia",
+	"backup.time": "Hora",
+	"backup.minAge": "Només fitxers de més de (hores)",
+	"backup.minAgeHint":
+		"Els fitxers més recents es queden al telèfon fins que arribin a aquesta antiguitat.",
+	"backup.network": "Xarxa",
+	"backup.cellular": "Usa també dades mòbils",
+	"backup.cellularHint": "Desactivat: només funciona amb Wi-Fi.",
+	"backup.status": "Última execució",
+	"backup.never": "Encara no s'ha executat.",
+	"backup.lastRun": "{when}: {n} moguts, {failed} amb error",
+	"backup.running": "S'està executant…",
+	"backup.queued":
+		"Esperant per començar (necessita la xarxa que has permès)…",
+	"backup.runNow": "Executa ara",
+	"backup.runNowHint":
+		"S'executa una vegada, tan bon punt la xarxa ho permeti.",
+	"backup.next": "Propera execució: {when}",
+	"backup.noAccess":
+		"Necessita «Accés a tots els fitxers» per esborrar les còpies del telèfon. Permet-ho als ajustos del telèfon.",
+	"backup.errorMsg": "Problema: {detail}",
+	"backup.stopped":
+		"L'última execució es va aturar abans d'acabar; continuarà la propera vegada.",
+	"backup.pickLocal": "Tria una carpeta del telèfon",
+	"backup.pickRemote": "Tria una carpeta del recurs",
+	"backup.pickRemoteUse": "Usa aquesta carpeta",
+	"backup.pickShares": "Recursos de xarxa",
+	"backup.pickEmpty": "No hi ha carpetes aquí.",
+	"backup.pickError": "No es pot llegir aquesta carpeta.",
+	"backup.noGalleries": "No s'han trobat galeries al telèfon.",
+	"backup.notificationTitle": "Pujada automàtica",
+	"backup.notificationText": "Movent fotos i vídeos al recurs de xarxa",
+
 	// sd card
 	"sd.title": "Permet l'accés a la targeta SD",
 	"sd.body":

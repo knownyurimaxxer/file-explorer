@@ -139,6 +139,56 @@ export const gl: Messages = {
 	"picker.titleMany": "Escolle ficheiros",
 	"picker.done": "Feito ({n})",
 
+	// auto upload to a network share
+	"backup.section": "Subida automática",
+	"backup.row": "Subida automática a un recurso de rede",
+	"backup.rowHint":
+		"Move as fotos e vídeos antigos dos cartafoles que escollas a un cartafol dun recurso de rede, segundo un horario.",
+	"backup.rowNoShares":
+		"Engade primeiro un recurso de rede (o chip + da pestana Ficheiros). Despois poderás vincular cartafoles aquí.",
+	"backup.rowOn": "{day} ás {time} · {n} vinculados",
+	"backup.title": "Subida automática",
+	"backup.intro":
+		"As fotos e vídeos dos cartafoles vinculados con máis antigüidade que o tempo indicado móvense ao recurso: súbense, compróbanse e bórranse do teléfono. A Galería mostra cada parella vinculada como unha soa galería.",
+	"backup.enable": "Activar a subida automática",
+	"backup.enableNeedsLink": "Vincula antes polo menos un cartafol.",
+	"backup.linked": "Cartafoles vinculados",
+	"backup.noLinked": "Aínda non hai cartafoles vinculados.",
+	"backup.link": "Vincular un cartafol",
+	"backup.unlink": "Desvincular",
+	"backup.unlinkBody": "«{name}» deixará de subirse. Non se borra nada.",
+	"backup.schedule": "Horario",
+	"backup.day": "Día",
+	"backup.time": "Hora",
+	"backup.minAge": "Só ficheiros con máis de (horas)",
+	"backup.minAgeHint":
+		"Os ficheiros máis recentes quedan no teléfono ata acadar esta antigüidade.",
+	"backup.network": "Rede",
+	"backup.cellular": "Usar tamén datos móbiles",
+	"backup.cellularHint": "Desactivado: só funciona con Wi-Fi.",
+	"backup.status": "Última execución",
+	"backup.never": "Aínda non se executou.",
+	"backup.lastRun": "{when}: {n} movidos, {failed} con erro",
+	"backup.running": "Executándose agora…",
+	"backup.queued": "Agardando para comezar (precisa a rede que permitiches)…",
+	"backup.runNow": "Executar agora",
+	"backup.runNowHint": "Execútase unha vez, en canto a rede o permita.",
+	"backup.next": "Próxima execución: {when}",
+	"backup.noAccess":
+		"Precisa «Acceso a todos os ficheiros» para borrar as copias do teléfono. Permítoo nos axustes do teléfono.",
+	"backup.errorMsg": "Problema: {detail}",
+	"backup.stopped":
+		"A última execución detívose antes de rematar; continuará a próxima vez.",
+	"backup.pickLocal": "Escolle un cartafol do teléfono",
+	"backup.pickRemote": "Escolle un cartafol do recurso",
+	"backup.pickRemoteUse": "Usar este cartafol",
+	"backup.pickShares": "Recursos de rede",
+	"backup.pickEmpty": "Non hai cartafoles aquí.",
+	"backup.pickError": "Non se pode ler este cartafol.",
+	"backup.noGalleries": "Non se atoparon galerías no teléfono.",
+	"backup.notificationTitle": "Subida automática",
+	"backup.notificationText": "Movendo fotos e vídeos ao recurso de rede",
+
 	// sd card
 	"sd.title": "Permitir o acceso á tarxeta SD",
 	"sd.body":

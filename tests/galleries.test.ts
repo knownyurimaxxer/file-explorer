@@ -223,3 +223,86 @@ describe("mediaKindOf", () => {
 		expect(mediaKindOf("a.svg")).toBeNull();
 	});
 });
+
+describe("linked galleries", () => {
+	const pairing = {
+		localKey: "known:Camera",
+		localName: "Camera",
+		localKind: "camera" as const,
+		remote: "remote://abc/Backups/Camera",
+	};
+	const remoteFolder = (images: number, newest: number) =>
+		folder("remote://abc/Backups/Camera", images, newest);
+
+	it("merges a gallery with the share's folder it is linked to", () => {
+		const g = buildGalleries(
+			[
+				folder(`${IN}/DCIM/Camera`, 10, 100),
+				remoteFolder(40, 50),
+				folder(`${IN}/Download`, 1, 5),
+			],
+			label,
+			[pairing],
+		);
+		expect(g.map((x) => x.name)).toEqual(["Camera", "Download"]);
+		expect(g[0]).toMatchObject({
+			key: "known:Camera",
+			kind: "camera",
+			count: 50,
+			newest: 100,
+		});
+		expect(g[0].dirs).toEqual([
+			`${IN}/DCIM/Camera`,
+			"remote://abc/Backups/Camera",
+		]);
+	});
+
+	it("takes the cover from whichever side is newer", () => {
+		const g = buildGalleries(
+			[folder(`${IN}/DCIM/Camera`, 1, 10), remoteFolder(2, 99)],
+			label,
+			[pairing],
+		);
+		expect(g[0].cover).toBe("remote://abc/Backups/Camera/last.jpg");
+	});
+
+	it("keeps showing the share's photos when everything local was moved", () => {
+		const g = buildGalleries([remoteFolder(40, 50)], label, [pairing]);
+		expect(g).toHaveLength(1);
+		expect(g[0]).toMatchObject({
+			key: "known:Camera",
+			kind: "camera",
+			name: "Camera",
+			count: 40,
+		});
+		expect(g[0].dirs).toEqual(["remote://abc/Backups/Camera"]);
+	});
+
+	it("leaves galleries alone when nothing is linked, or neither side has photos yet", () => {
+		const folders = [
+			folder(`${IN}/DCIM/Camera`, 10, 100),
+			remoteFolder(40, 50),
+		];
+		expect(buildGalleries(folders, label)).toHaveLength(2);
+		expect(buildGalleries([], label, [pairing])).toEqual([]);
+	});
+
+	it("links any gallery, not only the camera's", () => {
+		const trip = {
+			localKey: "dir:primary:Pictures/Trip",
+			localName: "Trip",
+			localKind: "folder" as const,
+			remote: "remote://abc/Trips",
+		};
+		const g = buildGalleries(
+			[
+				folder(`${IN}/Pictures/Trip`, 3, 1),
+				folder("remote://abc/Trips", 7, 2),
+			],
+			label,
+			[trip],
+		);
+		expect(g).toHaveLength(1);
+		expect(g[0]).toMatchObject({ name: "Trip", count: 10 });
+	});
+});

@@ -143,6 +143,56 @@ export const en = {
 	"picker.titleMany": "Choose files",
 	"picker.done": "Done ({n})",
 
+	// auto upload to a network share
+	"backup.section": "Auto upload",
+	"backup.row": "Auto upload to a network share",
+	"backup.rowHint":
+		"Moves old photos and videos from folders you choose to a folder on a network share, on a schedule.",
+	"backup.rowNoShares":
+		"Add a network share first (the + chip in the Files tab). Then you can link folders here.",
+	"backup.rowOn": "{day} at {time} · {n} linked",
+	"backup.title": "Auto upload",
+	"backup.intro":
+		"Photos and videos in the linked folders that are older than the time you set are moved to the share: uploaded, checked, and then deleted from the phone. The Gallery shows each linked pair as one gallery.",
+	"backup.enable": "Turn on auto upload",
+	"backup.enableNeedsLink": "Link at least one folder first.",
+	"backup.linked": "Linked folders",
+	"backup.noLinked": "No folders linked yet.",
+	"backup.link": "Link a folder",
+	"backup.unlink": "Unlink",
+	"backup.unlinkBody":
+		"“{name}” will stop being uploaded. Nothing is deleted.",
+	"backup.schedule": "Schedule",
+	"backup.day": "Day",
+	"backup.time": "Time",
+	"backup.minAge": "Only files older than (hours)",
+	"backup.minAgeHint":
+		"Newer files stay on the phone until they reach this age.",
+	"backup.network": "Network",
+	"backup.cellular": "Also use mobile data",
+	"backup.cellularHint": "Off: it only runs on Wi-Fi.",
+	"backup.status": "Last run",
+	"backup.never": "It hasn't run yet.",
+	"backup.lastRun": "{when}: {n} moved, {failed} failed",
+	"backup.running": "Running now…",
+	"backup.queued": "Waiting to start (it needs the network you allowed)…",
+	"backup.runNow": "Run now",
+	"backup.runNowHint": "Runs once, as soon as the network allows it.",
+	"backup.next": "Next run: {when}",
+	"backup.noAccess":
+		"It needs “All files access” to delete the phone's copies. Allow it in the phone's settings.",
+	"backup.errorMsg": "Problem: {detail}",
+	"backup.stopped": "The last run was stopped early; it continues next time.",
+	"backup.pickLocal": "Choose a folder on the phone",
+	"backup.pickRemote": "Choose a folder on the share",
+	"backup.pickRemoteUse": "Use this folder",
+	"backup.pickShares": "Network shares",
+	"backup.pickEmpty": "No folders here.",
+	"backup.pickError": "Can't read this folder.",
+	"backup.noGalleries": "No galleries found on the phone.",
+	"backup.notificationTitle": "Auto upload",
+	"backup.notificationText": "Moving photos and videos to the network share",
+
 	// sd card
 	"sd.title": "Allow access to the SD card",
 	"sd.body":

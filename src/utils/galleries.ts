@@ -60,6 +60,18 @@ export type Gallery = {
 	parent: string;
 };
 
+/**
+ * A local gallery linked to a folder of a share (see utils/backup). The two
+ * are shown as one gallery, which has the local gallery's key and name.
+ */
+export type GalleryPairing = {
+	localKey: string;
+	localName: string;
+	localKind: GalleryKind;
+	/** The folder on the share, as a remote:// address. */
+	remote: string;
+};
+
 /** The file:// address of an absolute path (each part encoded, like the ones the file system gives). */
 export const fileUriOfPath = (path: string): string =>
 	"file://" + path.split("/").map(encodeURIComponent).join("/");
@@ -156,11 +168,14 @@ const RULES: Rule[] = [
  * The galleries of a phone, from the folders that hold media. `volumeLabel`
  * names a volume ("primary" -> "Internal storage"); it is used for a gallery
  * made of a volume's top folder and to tell apart two folders with the same
- * name. The camera's gallery comes first, then the most recently changed.
+ * name. A gallery linked to a folder of a share (`pairings`) is merged with
+ * that folder's gallery. The camera's gallery comes first, then the most
+ * recently changed.
  */
 export function buildGalleries(
 	folders: readonly NativeFolder[],
 	volumeLabel: (volume: string) => string,
+	pairings: readonly GalleryPairing[] = [],
 ): Gallery[] {
 	const byKey = new Map<string, Gallery>();
 	for (const f of folders) {
@@ -204,6 +219,48 @@ export function buildGalleries(
 			g.coverIsVideo = f.coverIsVideo;
 		}
 		if (!g.volumes.includes(volume)) g.volumes.push(volume);
+	}
+
+	// Linked galleries: the local one and the share's folder become one.
+	for (const pairing of pairings) {
+		const place = placeOf(pairing.remote);
+		const remote = byKey.get(
+			`dir:${place.volume}:${place.segments.join("/")}`,
+		);
+		let local = byKey.get(pairing.localKey);
+		if (!remote && !local) continue;
+		if (!local) {
+			// Everything of the local folder has been moved: what is on the share stands for it.
+			local = {
+				key: pairing.localKey,
+				kind: pairing.localKind,
+				name: pairing.localName,
+				dirs: [],
+				images: 0,
+				videos: 0,
+				count: 0,
+				newest: -1,
+				cover: "",
+				coverIsVideo: false,
+				volumes: [],
+				parent: "",
+			};
+			byKey.set(local.key, local);
+		}
+		if (remote && remote !== local) {
+			local.dirs.push(...remote.dirs);
+			local.images += remote.images;
+			local.videos += remote.videos;
+			local.count += remote.count;
+			for (const v of remote.volumes)
+				if (!local.volumes.includes(v)) local.volumes.push(v);
+			if (remote.newest >= local.newest) {
+				local.newest = remote.newest;
+				local.cover = remote.cover;
+				local.coverIsVideo = remote.coverIsVideo;
+			}
+			byKey.delete(remote.key);
+		}
 	}
 
 	const all = [...byKey.values()];

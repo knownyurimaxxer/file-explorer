@@ -44,6 +44,10 @@ type RemoteFs = {
 		localPath: string,
 		path: string,
 	): Promise<void>;
+	/** Auto upload: sets it up from this JSON (see utils/backup toNativeConfig); the schedule then runs by itself. */
+	backupConfigure(json: string): void;
+	backupStatus(): string | null;
+	backupRunNow(): void;
 };
 
 const nativeModule = requireOptionalNativeModule<RemoteFs>("RemoteFs");
@@ -75,5 +79,31 @@ export function nativeVolumes(): NativeVolume[] {
 		return nativeModule?.volumes() ?? [];
 	} catch {
 		return [];
+	}
+}
+
+/** Sets up (or turns off) auto upload. Does nothing in a build without the module. */
+export function configureBackup(json: string): void {
+	try {
+		nativeModule?.backupConfigure(json);
+	} catch {
+		/* the schedule can't be set (no module, or the keystore refuses): nothing runs */
+	}
+}
+
+export function readBackupStatus(): string | null {
+	try {
+		return nativeModule?.backupStatus() ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/** One run now (when the network allows it), apart from the schedule. */
+export function runBackupNow(): void {
+	try {
+		nativeModule?.backupRunNow();
+	} catch {
+		/* nothing to run */
 	}
 }

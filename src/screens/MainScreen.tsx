@@ -6,6 +6,7 @@ import MediaViewer from "../components/MediaViewer";
 import SettingsModal from "../components/SettingsModal";
 import TabBar, { TabId } from "../components/TabBar";
 import { APP_ID } from "../constants";
+import { useBackup } from "../hooks/useBackup";
 import { useBrowser } from "../hooks/useBrowser";
 import { useExternalIntent } from "../hooks/useExternalIntent";
 import { useI18n } from "../i18n/I18nContext";
@@ -87,6 +88,8 @@ export default function MainScreen({
 	);
 	const [tab, setTab] = useState<TabId>("files");
 	const [settingsOpen, setSettingsOpen] = useState(false);
+
+	const backup = useBackup();
 
 	// Other apps: a photo to show, a folder to open, files to choose.
 	const external = useExternalIntent();
@@ -239,6 +242,7 @@ export default function MainScreen({
 					active={tab === "gallery" && !settingsOpen}
 					places={browser.places}
 					showHidden={settings.showHidden}
+					backup={backup}
 					onOpenSettings={openSettings}
 					onExit={() => setTab("files")}
 				/>
@@ -255,6 +259,8 @@ export default function MainScreen({
 				settings={settings}
 				update={updateSetting}
 				onResetAll={confirmReset}
+				backup={backup}
+				places={browser.places}
 				onClose={() => setSettingsOpen(false)}
 			/>
 			{viewer && (

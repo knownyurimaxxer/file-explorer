@@ -138,6 +138,57 @@ export const pt: Messages = {
 	"picker.titleMany": "Escolha ficheiros",
 	"picker.done": "Concluído ({n})",
 
+	// auto upload to a network share
+	"backup.section": "Envio automático",
+	"backup.row": "Envio automático para uma partilha de rede",
+	"backup.rowHint":
+		"Move as fotografias e vídeos antigos das pastas que escolher para uma pasta de uma partilha de rede, segundo um horário.",
+	"backup.rowNoShares":
+		"Adicione primeiro uma partilha de rede (o chip + do separador Ficheiros). Depois poderá associar pastas aqui.",
+	"backup.rowOn": "{day} às {time} · {n} associadas",
+	"backup.title": "Envio automático",
+	"backup.intro":
+		"As fotografias e vídeos das pastas associadas mais antigos do que o tempo definido são movidos para a partilha: enviados, verificados e depois apagados do telemóvel. A Galeria mostra cada par associado como uma só galeria.",
+	"backup.enable": "Ativar o envio automático",
+	"backup.enableNeedsLink": "Associe primeiro pelo menos uma pasta.",
+	"backup.linked": "Pastas associadas",
+	"backup.noLinked": "Ainda não há pastas associadas.",
+	"backup.link": "Associar uma pasta",
+	"backup.unlink": "Desassociar",
+	"backup.unlinkBody": "«{name}» deixará de ser enviada. Nada é apagado.",
+	"backup.schedule": "Horário",
+	"backup.day": "Dia",
+	"backup.time": "Hora",
+	"backup.minAge": "Só ficheiros com mais de (horas)",
+	"backup.minAgeHint":
+		"Os ficheiros mais recentes ficam no telemóvel até atingirem esta idade.",
+	"backup.network": "Rede",
+	"backup.cellular": "Usar também dados móveis",
+	"backup.cellularHint": "Desativado: só funciona com Wi-Fi.",
+	"backup.status": "Última execução",
+	"backup.never": "Ainda não foi executado.",
+	"backup.lastRun": "{when}: {n} movidos, {failed} com erro",
+	"backup.running": "A executar agora…",
+	"backup.queued": "À espera para começar (precisa da rede que permitiu)…",
+	"backup.runNow": "Executar agora",
+	"backup.runNowHint": "Executa uma vez, assim que a rede o permitir.",
+	"backup.next": "Próxima execução: {when}",
+	"backup.noAccess":
+		"Precisa de «Acesso a todos os ficheiros» para apagar as cópias do telemóvel. Permita-o nas definições do telemóvel.",
+	"backup.errorMsg": "Problema: {detail}",
+	"backup.stopped":
+		"A última execução foi interrompida antes do fim; continua da próxima vez.",
+	"backup.pickLocal": "Escolha uma pasta do telemóvel",
+	"backup.pickRemote": "Escolha uma pasta da partilha",
+	"backup.pickRemoteUse": "Usar esta pasta",
+	"backup.pickShares": "Partilhas de rede",
+	"backup.pickEmpty": "Não há pastas aqui.",
+	"backup.pickError": "Não é possível ler esta pasta.",
+	"backup.noGalleries": "Não foram encontradas galerias no telemóvel.",
+	"backup.notificationTitle": "Envio automático",
+	"backup.notificationText":
+		"A mover fotografias e vídeos para a partilha de rede",
+
 	// sd card
 	"sd.title": "Permitir o acesso ao cartão SD",
 	"sd.body":
