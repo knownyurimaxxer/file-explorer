@@ -167,15 +167,27 @@ export function useGalleryMedia(dirs: readonly string[], version: string) {
 	useEffect(() => {
 		let cancelled = false;
 		const list = dirsKey.split("\n");
-		const load = isRemoteUri(list[0])
-			? loadRemoteMedia(list)
-			: loadMedia(list);
-		load.then((items) => {
-			if (!cancelled)
-				setState({ items: sortNewestFirst(items), loaded: true });
-		}).catch(() => {
-			if (!cancelled) setState({ items: [], loaded: true });
-		});
+		// A gallery linked to a folder of a share holds both kinds of folder.
+		const onShare = list.filter(isRemoteUri);
+		const onPhone = list.filter((d) => !isRemoteUri(d));
+		Promise.all([
+			onPhone.length > 0
+				? loadMedia(onPhone)
+				: Promise.resolve([] as MediaItem[]),
+			onShare.length > 0
+				? loadRemoteMedia(onShare).catch(() => [] as MediaItem[]) // the share can't be reached: the phone's part still shows
+				: Promise.resolve([] as MediaItem[]),
+		])
+			.then(([a, b]) => {
+				if (!cancelled)
+					setState({
+						items: sortNewestFirst([...a, ...b]),
+						loaded: true,
+					});
+			})
+			.catch(() => {
+				if (!cancelled) setState({ items: [], loaded: true });
+			});
 		return () => {
 			cancelled = true;
 		};

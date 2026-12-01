@@ -18,7 +18,7 @@ import type { OpItem } from "../storage/operations";
 import { useTheme } from "../theme/ThemeContext";
 import type { Theme } from "../types";
 import { feedback } from "../utils/feedback";
-import { readableOn } from "../utils/format";
+import { formatCount, readableOn } from "../utils/format";
 import type { Gallery, MediaItem } from "../utils/galleries";
 import {
 	buildTimeline,
@@ -27,7 +27,6 @@ import {
 } from "../utils/timeline";
 import { SelectionActions } from "./ActionBars";
 import MediaThumb from "./MediaThumb";
-import SelectionHeader from "./SelectionHeader";
 
 type Props = {
 	gallery: Gallery;
@@ -275,36 +274,56 @@ export default function GalleryDetail({
 
 	return (
 		<View style={s.root}>
-			{selecting ? (
-				<SelectionHeader
-					count={selection.count}
-					allSelected={allSelected}
-					onCancel={clearSelection}
-					onToggleAll={() =>
-						allSelected
-							? clearSelection()
-							: selection.setAll(items.map(asOpItem))
-					}
-				/>
-			) : (
-				<View style={s.top}>
-					<Text style={s.title} numberOfLines={1}>
-						{galleryName}
-					</Text>
+			{/* One row for both states, so the title keeps its size and place when pictures are selected. */}
+			<View style={s.top}>
+				<Text style={s.title} numberOfLines={1}>
+					{selecting
+						? t("select.count", {
+								n: formatCount(selection.count, locale),
+							})
+						: galleryName}
+				</Text>
+				<View style={s.topIcons}>
+					{selecting && (
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel={t("select.all")}
+							hitSlop={8}
+							onPress={() => {
+								feedback("action");
+								if (allSelected) clearSelection();
+								else selection.setAll(items.map(asOpItem));
+							}}
+							style={s.iconButton}
+						>
+							<Ionicons
+								name={
+									allSelected
+										? "checkbox"
+										: "checkbox-outline"
+								}
+								size={24}
+								color={onBg}
+							/>
+						</Pressable>
+					)}
 					<Pressable
 						accessibilityRole="button"
-						accessibilityLabel={t("gallery.close")}
+						accessibilityLabel={
+							selecting ? t("select.cancel") : t("gallery.close")
+						}
 						hitSlop={8}
 						onPress={() => {
 							feedback("up");
-							onBack();
+							if (selecting) clearSelection();
+							else onBack();
 						}}
 						style={s.close}
 					>
 						<Ionicons name="close" size={24} color={onBg} />
 					</Pressable>
 				</View>
-			)}
+			</View>
 
 			<View style={s.segments}>
 				<View style={s.segmentGroup}>
@@ -398,6 +417,8 @@ const makeStyles = (t: Theme) =>
 			fontSize: 22,
 			fontWeight: "800",
 		},
+		topIcons: { flexDirection: "row", alignItems: "center", gap: 4 },
+		iconButton: { padding: 4 },
 		// the negative margin pulls the icon itself to 15 from the edge (not its 4 of padding)
 		close: { padding: 4, marginRight: -4 },
 		segments: {

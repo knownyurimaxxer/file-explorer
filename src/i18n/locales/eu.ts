@@ -140,6 +140,58 @@ export const eu: Messages = {
 	"picker.titleMany": "Aukeratu fitxategiak",
 	"picker.done": "Eginda ({n})",
 
+	// auto upload to a network share
+	"backup.section": "Karga automatikoa",
+	"backup.row": "Karga automatikoa sareko baliabide batera",
+	"backup.rowHint":
+		"Aukeratzen dituzun karpetetako argazki eta bideo zaharrak sareko baliabide bateko karpeta batera mugitzen ditu, ordutegi batean.",
+	"backup.rowNoShares":
+		"Gehitu lehenik sareko baliabide bat (Fitxategiak fitxako + txipa). Gero karpetak lotu ahal izango dituzu hemen.",
+	"backup.rowOn": "{day}, {time} · {n} lotuta",
+	"backup.title": "Karga automatikoa",
+	"backup.intro":
+		"Lotutako karpetetan ezarritako denbora baino zaharragoak diren argazkiak eta bideoak baliabidera mugitzen dira: igo, egiaztatu eta telefonotik ezabatzen dira. Galeriak lotutako bikote bakoitza galeria bakar gisa erakusten du.",
+	"backup.enable": "Aktibatu karga automatikoa",
+	"backup.enableNeedsLink": "Lotu gutxienez karpeta bat lehenik.",
+	"backup.linked": "Lotutako karpetak",
+	"backup.noLinked": "Oraindik ez dago karpetarik lotuta.",
+	"backup.link": "Lotu karpeta bat",
+	"backup.unlink": "Askatu",
+	"backup.unlinkBody": "«{name}» ez da gehiago igoko. Ez da ezer ezabatzen.",
+	"backup.schedule": "Ordutegia",
+	"backup.day": "Eguna",
+	"backup.time": "Ordua",
+	"backup.minAge": "Hau baino zaharragoak diren fitxategiak soilik (orduak)",
+	"backup.minAgeHint":
+		"Fitxategi berriagoak telefonoan geratzen dira adin hori izan arte.",
+	"backup.network": "Sarea",
+	"backup.cellular": "Erabili datu mugikorrak ere",
+	"backup.cellularHint": "Desaktibatuta: Wi-Fi bidez soilik dabil.",
+	"backup.status": "Azken exekuzioa",
+	"backup.never": "Oraindik ez da exekutatu.",
+	"backup.lastRun": "{when}: {n} mugituta, {failed} huts",
+	"backup.running": "Orain exekutatzen…",
+	"backup.queued": "Hasteko zain (baimendu duzun sarea behar du)…",
+	"backup.runNow": "Exekutatu orain",
+	"backup.runNowHint":
+		"Behin exekutatzen da, sareak uzten duen bezain laster.",
+	"backup.next": "Hurrengo exekuzioa: {when}",
+	"backup.noAccess":
+		"«Fitxategi guztietarako sarbidea» behar du telefonoko kopiak ezabatzeko. Baimendu telefonoaren ezarpenetan.",
+	"backup.errorMsg": "Arazoa: {detail}",
+	"backup.stopped":
+		"Azken exekuzioa amaitu aurretik gelditu zen; hurrengoan jarraituko du.",
+	"backup.pickLocal": "Aukeratu telefonoko karpeta bat",
+	"backup.pickRemote": "Aukeratu baliabideko karpeta bat",
+	"backup.pickRemoteUse": "Erabili karpeta hau",
+	"backup.pickShares": "Sareko baliabideak",
+	"backup.pickEmpty": "Ez dago karpetarik hemen.",
+	"backup.pickError": "Ezin da karpeta hau irakurri.",
+	"backup.noGalleries": "Ez da galeriarik aurkitu telefonoan.",
+	"backup.notificationTitle": "Karga automatikoa",
+	"backup.notificationText":
+		"Argazkiak eta bideoak sareko baliabidera mugitzen",
+
 	// sd card
 	"sd.title": "Eman SD txartelera sartzeko baimena",
 	"sd.body":

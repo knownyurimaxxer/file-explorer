@@ -74,7 +74,23 @@ class RemoteFsModule : Module() {
       Clients.use(config) { it.upload(source, path) }
       Unit
     }
+
+    // Auto upload: the app sets it up here; the scheduled work does it by itself, app closed.
+    Function("backupConfigure") { json: String ->
+      AutoBackup.configure(requireContext(), json)
+      Unit
+    }
+
+    Function("backupStatus") { AutoBackup.statusJson(requireContext()) }
+
+    Function("backupRunNow") {
+      AutoBackup.runNow(requireContext())
+      Unit
+    }
   }
+
+  private fun requireContext(): Context =
+    appContext.reactContext ?: throw IllegalStateException("No context")
 
   private fun volumes(): List<Map<String, Any?>> {
     val context = appContext.reactContext ?: return emptyList()

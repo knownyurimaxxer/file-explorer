@@ -21,6 +21,10 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
 					volume TEXT PRIMARY KEY NOT NULL,
 					tree   TEXT NOT NULL
 				);
+				CREATE TABLE IF NOT EXISTS backup_config (
+					id   INTEGER PRIMARY KEY CHECK (id = 1),
+					json TEXT NOT NULL
+				);
 				CREATE TABLE IF NOT EXISTS gallery_scans (
 					source TEXT PRIMARY KEY NOT NULL,
 					json   TEXT NOT NULL
@@ -207,5 +211,26 @@ export async function putGalleryScan(
 	await db.runAsync(
 		"INSERT INTO gallery_scans (source, json) VALUES (?, ?) ON CONFLICT(source) DO UPDATE SET json = excluded.json",
 		[source, json],
+	);
+}
+
+/** What was set up for auto upload (as JSON; see utils/backup). Not part of the settings: "Reset settings" leaves it alone. */
+export async function getBackupJson(): Promise<string | null> {
+	try {
+		const db = await getDb();
+		const row = await db.getFirstAsync<{ json: string }>(
+			"SELECT json FROM backup_config WHERE id = 1",
+		);
+		return row?.json ?? null;
+	} catch {
+		return null;
+	}
+}
+
+export async function putBackupJson(json: string): Promise<void> {
+	const db = await getDb();
+	await db.runAsync(
+		"INSERT INTO backup_config (id, json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json",
+		[json],
 	);
 }
