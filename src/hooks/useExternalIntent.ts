@@ -17,14 +17,22 @@ export function useExternalIntent() {
 	const [request, setRequest] = useState<ExternalRequest | null>(null);
 
 	useEffect(() => {
-		if (!appIntentAvailable()) return;
-		const first = parseExternalIntent(getLaunchIntent());
-		if (first) setRequest(first);
-		const subscription = onIntent((raw) => {
-			const next = parseExternalIntent(raw);
-			if (next) setRequest(next);
-		});
-		return () => subscription.remove();
+		try {
+			if (!appIntentAvailable()) return;
+			const first = parseExternalIntent(getLaunchIntent());
+			if (first) setRequest(first);
+			const subscription = onIntent((raw) => {
+				try {
+					const next = parseExternalIntent(raw);
+					if (next) setRequest(next);
+				} catch {
+					/* a request that can't be read is ignored */
+				}
+			});
+			return () => subscription.remove();
+		} catch {
+			/* what other apps ask can't be read: the app works as usual without it */
+		}
 	}, []);
 
 	const clear = useCallback(() => setRequest(null), []);

@@ -143,12 +143,16 @@ object AutoBackup {
 
   /** Saves what the app sent (encrypted) and sets the schedule to match. */
   fun configure(ctx: Context, json: String) {
-    val config = parse(json)
-    // The same setup again changes nothing: scheduling it anew would cancel a run that is under way.
-    val saved = prefs(ctx).getString(KEY_CONFIG, null)?.let { runCatching { Vault.decrypt(it) }.getOrNull() }
-    if (saved == json) return
-    prefs(ctx).edit().putString(KEY_CONFIG, Vault.encrypt(json)).apply()
-    schedule(ctx, config)
+    // Whatever goes wrong here (the keystore, the scheduler) must not take the app down: auto upload just stays as it was.
+    runCatching {
+      val config = parse(json)
+      // The same setup again changes nothing: scheduling it anew would cancel a run that is under way.
+      val saved = prefs(ctx).getString(KEY_CONFIG, null)?.let { runCatching { Vault.decrypt(it) }.getOrNull() }
+      if (saved != json) {
+        prefs(ctx).edit().putString(KEY_CONFIG, Vault.encrypt(json)).apply()
+        schedule(ctx, config)
+      }
+    }
   }
 
   fun load(ctx: Context): BackupConfig? {
