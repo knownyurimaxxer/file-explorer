@@ -10,5 +10,26 @@
       android:name="androidx.work.impl.foreground.SystemForegroundService"
       android:foregroundServiceType="dataSync"
       tools:node="merge" />
+
+    <!--
+      The background-work library normally starts itself as the app launches, before
+      anything is on screen, and a failure there closes the app. Its own start is turned off
+      here; BackupInitProvider starts it instead, only when auto upload is in use, and
+      without ever letting a failure reach the app.
+    -->
+    <provider
+      android:name="androidx.startup.InitializationProvider"
+      android:authorities="${applicationId}.androidx-startup"
+      android:exported="false"
+      tools:node="merge">
+      <meta-data
+        android:name="androidx.work.WorkManagerInitializer"
+        android:value="androidx.startup"
+        tools:node="remove" />
+    </provider>
+    <provider
+      android:name=".BackupInitProvider"
+      android:authorities="${applicationId}.backup-init"
+      android:exported="false" />
   </application>
 </manifest>

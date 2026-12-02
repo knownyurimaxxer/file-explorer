@@ -44,9 +44,17 @@ export function getLaunchIntent(): RawIntent | null {
 
 /** Called whenever the app, already running, is asked something new. */
 export function onIntent(listener: (intent: RawIntent) => void): Subscription {
-	return (
-		nativeModule?.addListener("onIntent", listener) ?? { remove: () => {} }
-	);
+	try {
+		return (
+			nativeModule?.addListener("onIntent", listener) ?? {
+				remove: () => {},
+			}
+		);
+	} catch {
+		return {
+			remove: () => {},
+		}; /* no events: the app just won't hear about new requests while it runs */
+	}
 }
 
 export function getPickRequest(): PickRequest | null {
@@ -59,15 +67,27 @@ export function getPickRequest(): PickRequest | null {
 
 /** Hands the chosen files (content:// addresses) to the app that asked, and goes back to it. */
 export function completePick(uris: string[]): void {
-	nativeModule?.completePick(uris);
+	try {
+		nativeModule?.completePick(uris);
+	} catch {
+		/* the asking app gets no answer */
+	}
 }
 
 /** Nothing was chosen: tells the asking app so, and goes back to it. */
 export function cancelPick(): void {
-	nativeModule?.cancelPick();
+	try {
+		nativeModule?.cancelPick();
+	} catch {
+		/* nothing to cancel */
+	}
 }
 
 /** Done with something another app asked for (a photo it wanted shown): back to that app. */
 export function moveToBack(): void {
-	nativeModule?.moveToBack();
+	try {
+		nativeModule?.moveToBack();
+	} catch {
+		/* stays where it is */
+	}
 }

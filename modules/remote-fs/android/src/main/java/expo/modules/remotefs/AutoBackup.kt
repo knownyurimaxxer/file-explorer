@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.work.Configuration
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -94,6 +95,8 @@ object AutoBackup {
   private const val PREFS = "auto_backup"
   private const val KEY_CONFIG = "config"
   private const val KEY_STATUS = "status"
+  /** Whether auto upload is in use (a plain flag, so it can be read at startup without the keystore). */
+  private const val KEY_IN_USE = "in_use"
 
   /** Work names: the scheduled run (there is at most one waiting), and a run started by hand. */
   const val SCHEDULED = "auto-backup"
@@ -141,14 +144,47 @@ object AutoBackup {
     )
   }
 
+  /**
+   * Makes sure the background-work library is started (its own automatic start is turned off in the
+   * manifest). False if it can't be started: auto upload then does nothing, and the app goes on.
+   */
+  fun ensureWorkManager(ctx: Context): Boolean =
+    try {
+      WorkManager.getInstance(ctx)
+      true
+    } catch (e: IllegalStateException) {
+      // Not started yet.
+      try {
+        WorkManager.initialize(ctx.applicationContext, Configuration.Builder().build())
+        true
+      } catch (e2: Throwable) {
+        false
+      }
+    } catch (e: Throwable) {
+      false
+    }
+
+  /** At process start: start the library only if auto upload is in use. A fresh install never touches it. */
+  fun initWorkManagerIfInUse(ctx: Context) {
+    if (prefs(ctx).getBoolean(KEY_IN_USE, false)) ensureWorkManager(ctx)
+  }
+
   /** Saves what the app sent (encrypted) and sets the schedule to match. */
   fun configure(ctx: Context, json: String) {
-    val config = parse(json)
-    // The same setup again changes nothing: scheduling it anew would cancel a run that is under way.
-    val saved = prefs(ctx).getString(KEY_CONFIG, null)?.let { runCatching { Vault.decrypt(it) }.getOrNull() }
-    if (saved == json) return
-    prefs(ctx).edit().putString(KEY_CONFIG, Vault.encrypt(json)).apply()
-    schedule(ctx, config)
+    // Whatever goes wrong here (the keystore, the scheduler) must not take the app down: auto upload just stays as it was.
+    runCatching {
+      val config = parse(json)
+      // The same setup again changes nothing: scheduling it anew would cancel a run that is under way.
+      val saved = prefs(ctx).getString(KEY_CONFIG, null)?.let { runCatching { Vault.decrypt(it) }.getOrNull() }
+      if (saved != json) {
+        prefs(ctx)
+          .edit()
+          .putString(KEY_CONFIG, Vault.encrypt(json))
+          .putBoolean(KEY_IN_USE, config.enabled && config.pairings.isNotEmpty())
+          .apply()
+        schedule(ctx, config)
+      }
+    }
   }
 
   fun load(ctx: Context): BackupConfig? {
@@ -180,6 +216,7 @@ object AutoBackup {
 
   /** Sets the one scheduled run (replacing any waiting), or removes it when auto upload is off. */
   fun schedule(ctx: Context, config: BackupConfig) {
+    if (!ensureWorkManager(ctx)) return
     val manager = WorkManager.getInstance(ctx)
     if (!config.enabled || config.pairings.isEmpty()) {
       manager.cancelUniqueWork(SCHEDULED)
@@ -199,7 +236,7 @@ object AutoBackup {
   /** One run now (when the network allows it), apart from the schedule. */
   fun runNow(ctx: Context) {
     val config = load(ctx) ?: return
-    if (config.pairings.isEmpty()) return
+    if (config.pairings.isEmpty() || !ensureWorkManager(ctx)) return
     val request =
       OneTimeWorkRequestBuilder<BackupWorker>()
         .setConstraints(constraints(config))

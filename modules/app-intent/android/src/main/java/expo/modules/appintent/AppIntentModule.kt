@@ -23,10 +23,10 @@ class AppIntentModule : Module() {
 
     // The app was already running and is asked something new.
     Events("onIntent")
-    OnNewIntent { intent -> describe(intent)?.let { sendEvent("onIntent", it) } }
+    OnNewIntent { intent -> runCatching { describe(intent)?.let { sendEvent("onIntent", it) } } }
 
     // What the app was opened with (null when it was just opened from the launcher, or already read).
-    Function("getLaunchIntent") { describe(appContext.currentActivity?.intent) }
+    Function("getLaunchIntent") { runCatching { describe(appContext.currentActivity?.intent) }.getOrNull() }
 
     // What the app asking for a file wants: the kinds of file, one or several.
     Function("getPickRequest") {

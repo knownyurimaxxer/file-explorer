@@ -10,6 +10,7 @@ import { useSettings } from "./src/hooks/useSettings";
 import { useDeviceLanguageTags } from "./src/i18n/device";
 import { I18nContext } from "./src/i18n/I18nContext";
 import { buildI18n, setActiveTranslator } from "./src/i18n";
+import ErrorBoundary from "./src/components/ErrorBoundary";
 import MainScreen from "./src/screens/MainScreen";
 import { warmDb } from "./src/storage/db";
 import { ThemeContext } from "./src/theme/ThemeContext";
@@ -83,12 +84,14 @@ export default function App() {
 			<I18nContext.Provider value={i18n}>
 				<ThemeContext.Provider value={settings.theme}>
 					<StatusBar style={darkBg ? "light" : "dark"} />
-					<MainScreen
-						settings={settings}
-						updateSetting={update}
-						resetSettings={reset}
-						onFirstLoad={onFirstLoad}
-					/>
+					<ErrorBoundary>
+						<MainScreen
+							settings={settings}
+							updateSetting={update}
+							resetSettings={reset}
+							onFirstLoad={onFirstLoad}
+						/>
+					</ErrorBoundary>
 				</ThemeContext.Provider>
 			</I18nContext.Provider>
 		</SafeAreaProvider>

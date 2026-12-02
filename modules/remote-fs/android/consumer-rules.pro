@@ -24,3 +24,9 @@
 -dontwarn org.ietf.jgss.**
 -dontwarn javax.security.auth.kerberos.**
 -dontwarn java.beans.**
+
+# The module itself (settings records, the auto upload worker...) is built by name by Expo and by WorkManager.
+-keep class expo.modules.remotefs.** { *; }
+-keep class * extends androidx.work.ListenableWorker {
+  public <init>(android.content.Context, androidx.work.WorkerParameters);
+}

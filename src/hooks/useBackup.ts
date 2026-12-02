@@ -44,15 +44,24 @@ export function useBackup() {
 	// Passwords come from the saved shares, which load a moment after the start.
 	// Only a setup that differs from the one last sent is sent: sending it replaces the scheduled run.
 	const sent = useRef("");
+	const sentSomething = useRef(false);
 	useEffect(() => {
 		if (!loaded) return;
-		const json = toNativeConfig(config, getShare, {
-			title: t("backup.notificationTitle"),
-			text: t("backup.notificationText"),
-		});
-		if (json === sent.current) return;
-		sent.current = json;
-		configureBackup(json);
+		// Nothing set up (and nothing ever sent): there is nothing to tell the native side, so it isn't even touched.
+		const inUse = config.enabled || config.pairings.length > 0;
+		if (!inUse && !sentSomething.current) return;
+		try {
+			const json = toNativeConfig(config, getShare, {
+				title: t("backup.notificationTitle"),
+				text: t("backup.notificationText"),
+			});
+			if (json === sent.current) return;
+			sent.current = json;
+			sentSomething.current = true;
+			configureBackup(json);
+		} catch {
+			/* the setup can't be sent now; it is sent again at the next change */
+		}
 	}, [config, loaded, shareTick, t]);
 
 	/** Changes the setup (and saves it). */
